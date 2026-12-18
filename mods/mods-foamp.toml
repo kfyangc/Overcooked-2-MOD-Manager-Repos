@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "菜谱查看"

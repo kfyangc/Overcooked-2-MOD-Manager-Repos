@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "自制地图 快速载入 (卡餐车加速)"
@@ -93,24 +93,32 @@ note_i18n.ja = """`DIYLevel` のリソース読み込みを高速化し、フー
 **注意事項：バージョン `1.7.0` のインストール後、ゲームを初めて起動してフードトラックに入ると、バックグラウンドでマップリソースパックの読み込みと展開が行われます。マップ数によって数十秒から数分かかる場合がありますので、そのままお待ちください。画面右上の `DIY info checking` の進行状況を確認してください。**"""
 
 # 依赖 DIYLevel
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 # 分版本依赖
-[[repositories.release_relations]]
+[[mods.relations.by_version]]
 version = ">=1.7.0,<1.9.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = "==0.10.0" },
-]
-# 分版本依赖
-[[repositories.release_relations]]
-version = ">=1.9.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.10.0" },
-  { kind = "conflicts", guid = "com.ch3ngyz.plugin.overcooked2.diylevel.resourcereadfailureblocker" },
-]
 
-[[repositories]]
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = "==0.10.0"
+
+# 分版本依赖
+[[mods.relations.by_version]]
+version = ">=1.9.0"
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.10.0"
+
+[[mods.relations.by_version.rules]]
+kind = "conflicts"
+guid = "com.ch3ngyz.plugin.overcooked2.diylevel.resourcereadfailureblocker"
+
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "厨房暖暖 快速载入 (卡餐车加速)"
@@ -204,7 +212,7 @@ note_i18n.ko = """`DIYChef` 리소스 로딩을 가속하여 푸드 트럭 진�
 note_i18n.ja = """`DIYChef` のリソース読み込みを高速化し、フードトラックに入る際の待ち時間を短縮します。
 **注意事項：インストール後、`OC2DIYChef` ディレクトリ内の `Resources` フォルダーと `prefer.txt` を手動で `OC2DIYChef-FastInit` へ移動し、`DIYChefFastInit.dll` と同じフォルダーに配置してください。重複ファイルがある場合は「置き換え」を選択してください。**"""
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "自动切换音频输出设备"
@@ -248,7 +256,7 @@ max_release_count = 10
 asset_rules = [{ type = "exact", value = "OC2AutoAudioDevice.dll" }]
 
 # 本地 MOD 识别绑定
-plugin_guid = "com.oc2.autoaudiodevice"
+plugin_guid = "oc2.autoaudiodevice"
 local_product_name = "OC2AutoAudioDevice"
 local_original_filename = "OC2AutoAudioDevice.dll"
 version_regex = ""

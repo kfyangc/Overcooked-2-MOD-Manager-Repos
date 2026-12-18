@@ -8,21 +8,18 @@ to verify formatting without writing. Requires Python 3.11+ (stdlib tomllib).
 from __future__ import annotations
 
 import argparse
-import copy
 import re
 import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-INDEX = ROOT / "repositories.toml"
-REPOSITORY_HEADER = re.compile(r"(?m)^\[\[repositories\]\][ \t]*(?:\r?\n|$)")
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = ROOT / "mods.toml"
+MOD_HEADER = re.compile(r"(?m)^\[\[mods\]\][ \t]*(?:\r?\n|$)")
 ASSIGNMENT = re.compile(r"^\s*([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\s*=")
-NOTE_ASSIGNMENT = re.compile(r"^\s*(note(?:_i18n\.[A-Za-z0-9_-]+)?)\s*=")
-NAME_ORDER = ["name_i18n.zh-CN", "name_i18n.zh-TW", "name_i18n.en", "name_i18n.ko", "name_i18n.ja"]
-GROUP_ORDER = ["group_i18n.zh-CN", "group_i18n.zh-TW", "group_i18n.en", "group_i18n.ko", "group_i18n.ja"]
-BASE_ORDER = NAME_ORDER + GROUP_ORDER + ["provider", "username", "repository", "region"]
-NOTE_LOCALE_ORDER = ["zh-CN", "zh-TW", "en", "ko", "ja"]
+NOTE_ASSIGNMENT = re.compile(r"^\s*(note_i18n\.[A-Za-z0-9_-]+)\s*=")
+LOCALE_ORDER = ["zh-CN", "zh-TW", "en", "de", "fr", "it", "es-ES", "ru", "pl", "pt-BR", "ko", "ja"]
+BASE_ORDER = [f"{key}_i18n.{locale}" for key in ("name", "group") for locale in LOCALE_ORDER]
 
 
 class FormatError(ValueError):
@@ -34,16 +31,6 @@ def parse_toml(text: str, label: str) -> dict:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
         raise FormatError(f"{label}: invalid TOML: {error}") from error
-
-
-def semantic_values(data: dict) -> dict:
-    """Ignore only legacy keys intentionally removed by this formatter."""
-    result = copy.deepcopy(data)
-    for repository in result.get("repositories", []):
-        for legacy_key in ("name", "group", "note"):
-            repository.pop(legacy_key, None)
-        repository.setdefault("region", "")
-    return result
 
 
 def assignment_key(line: str) -> str | None:
@@ -95,113 +82,71 @@ def _line_ending(line: str, fallback: str) -> str:
     return fallback
 
 
-def _section_index(lines: list[str], title: str, start: int = 0) -> int:
-    matches = [index for index in range(start, len(lines)) if lines[index].strip() == title]
-    if len(matches) != 1:
-        raise FormatError(f"Expected one {title!r} section, found {len(matches)}")
-    return matches[0]
-
-
 def format_repository_block(header: str, body: str, label: str, fallback_newline: str) -> str:
     lines = body.splitlines(keepends=True)
-    download_index = _section_index(lines, "# 下载方式")
-    note_index = _section_index(lines, "# 仓库备注", download_index + 1)
-    basic_index = _section_index(lines, "# 仓库基本信息", 0)
-    if not basic_index < download_index < note_index:
-        raise FormatError(f"{label}: repository sections are out of order")
-
-    metadata = lines[:download_index]
     fields: dict[str, str] = {}
-    field_indices: set[int] = set()
-    for index, line in enumerate(metadata):
+    field_indices: list[int] = []
+    note_index = len(lines)
+    for index, line in enumerate(lines):
+        if line.lstrip().startswith("["):
+            break
+        if NOTE_ASSIGNMENT.match(line):
+            note_index = index
+            break
         key = assignment_key(line)
-        if key is None:
-            continue
-        if key in fields:
-            raise FormatError(f"{label}: duplicate basic field {key}")
-        if "\n" in line.rstrip("\r\n"):
-            raise FormatError(f"{label}: basic field {key} is not a single-line assignment")
-        fields[key] = line
-        field_indices.add(index)
+        if key == "enabled" or key in BASE_ORDER:
+            fields[key] = line
+            field_indices.append(index)
 
     enabled = fields.pop("enabled", None)
     if enabled is None:
         raise FormatError(f"{label}: missing enabled field")
-    enabled_match = re.match(r"^\s*enabled\s*=\s*(true|false)(\s+#.*)?(?:\r?\n)?$", enabled)
+    enabled_match = re.fullmatch(r"\s*enabled\s*=\s*(true|false)(\s+#.*)?", enabled.rstrip())
     if enabled_match is None:
         raise FormatError(f"{label}: enabled must be true or false")
     enabled_value, enabled_comment = enabled_match.groups()
     newline = _line_ending(header, fallback_newline)
     enabled_line = f"enabled = {enabled_value}{enabled_comment or ''}{newline}"
 
-    # Legacy single-language fields were replaced by their i18n counterparts.
-    for key in ("name", "group", "note"):
-        fields.pop(key, None)
+    # Keep comments, optional fields and multiline arrays in their original positions.
+    ordered = [enabled_line] + [fields[key] for key in BASE_ORDER if key in fields]
+    for index, line in zip(field_indices, ordered, strict=True):
+        lines[index] = line
 
-    if "region" not in fields:
-        fields["region"] = f'region = ""{newline}'
-
-    known_lines: list[str] = []
-    for key in BASE_ORDER:
-        if key in fields:
-            known_lines.append(fields.pop(key))
-    extra_assignments = [fields[key] for key in fields]
-    other_metadata = [
-        line
-        for index, line in enumerate(metadata)
-        if index not in field_indices and index != basic_index
-    ]
-    sorted_metadata = [enabled_line, lines[basic_index], *known_lines, *extra_assignments, *other_metadata]
-
-    note_lines = lines[note_index + 1 :]
+    note_lines = lines[note_index:]
     note_spans: list[tuple[str, int, int]] = []
     index = 0
     while index < len(note_lines):
+        if note_lines[index].lstrip().startswith("["):
+            break
         match = NOTE_ASSIGNMENT.match(note_lines[index])
         if not match:
             index += 1
             continue
-        key = match.group(1)
         end = statement_end(note_lines, index)
-        note_spans.append((key, index, end))
+        note_spans.append((match.group(1), index, end))
         index = end
 
-    localized_notes = [entry for entry in note_spans if entry[0].startswith("note_i18n.")]
-    locales_present = [key.removeprefix("note_i18n.") for key, _, _ in localized_notes]
-    if len(locales_present) != len(set(locales_present)):
-        raise FormatError(f"{label}: duplicate note_i18n field")
-    locale_priority = {locale: index for index, locale in enumerate(NOTE_LOCALE_ORDER)}
-    localized_notes.sort(key=lambda entry: (locale_priority.get(entry[0].removeprefix("note_i18n."), len(locale_priority)), entry[0]))
-
-    if note_spans:
-        first = note_spans[0][1]
-        last = note_spans[-1][2]
-        statements = {key: note_lines[start:end] for key, start, end in note_spans}
-        separators = [
-            note_lines[note_spans[index][2] : note_spans[index + 1][1]]
-            for index in range(len(note_spans) - 1)
-        ]
-        note_replacement: list[str] = []
-        for index, entry in enumerate(localized_notes):
-            note_replacement.extend(statements[entry[0]])
-            if index < len(separators):
-                note_replacement.extend(separators[index])
-        for separator in separators[len(localized_notes) :]:
-            note_replacement.extend(separator)
-        note_replacement.extend(note_lines[last:])
-        note_lines = note_lines[:first] + note_replacement
-
-    return header + "".join(sorted_metadata + lines[download_index:note_index + 1] + note_lines)
+    priority = {f"note_i18n.{locale}": i for i, locale in enumerate(LOCALE_ORDER)}
+    ordered_notes = sorted(note_spans, key=lambda span: priority.get(span[0], len(priority)))
+    output = lines[:note_index]
+    cursor = 0
+    for (_, start, end), (_, src, stop) in zip(note_spans, ordered_notes):
+        output.extend(note_lines[cursor:start])
+        output.extend(note_lines[src:stop])
+        cursor = end
+    output.extend(note_lines[cursor:])
+    return header + "".join(output)
 
 
 def format_source_text(text: str, label: str) -> tuple[str, int]:
     before = parse_toml(text, label)
-    matches = list(REPOSITORY_HEADER.finditer(text))
-    repositories = before.get("repositories", [])
-    if len(matches) != len(repositories):
-        raise FormatError(f"{label}: found {len(matches)} repository headers for {len(repositories)} parsed entries")
+    matches = list(MOD_HEADER.finditer(text))
+    mods = before.get("mods", [])
+    if len(matches) != len(mods):
+        raise FormatError(f"{label}: found {len(matches)} MOD headers for {len(mods)} parsed entries")
     if not matches:
-        raise FormatError(f"{label}: no [[repositories]] entries found")
+        raise FormatError(f"{label}: no [[mods]] entries found")
 
     newline = "\r\n" if "\r\n" in text else "\n"
     output: list[str] = []
@@ -215,9 +160,9 @@ def format_source_text(text: str, label: str) -> tuple[str, int]:
     formatted = "".join(output)
 
     after = parse_toml(formatted, label)
-    if semantic_values(before) != semantic_values(after):
-        raise FormatError(f"{label}: formatting unexpectedly changed repository data")
-    return formatted, len(repositories)
+    if before != after:
+        raise FormatError(f"{label}: formatting unexpectedly changed MOD data")
+    return formatted, len(mods)
 
 
 def source_files() -> list[Path]:
@@ -225,7 +170,7 @@ def source_files() -> list[Path]:
         raise FormatError(f"Missing source index: {INDEX}")
     index = parse_toml(INDEX.read_text(encoding="utf-8-sig"), INDEX.name)
     paths: list[Path] = []
-    for source in index.get("repository_sources", []):
+    for source in index.get("mod_sources", []):
         url = source.get("url")
         if not isinstance(url, str) or not url.lower().endswith(".toml") or "://" in url:
             continue
@@ -237,17 +182,14 @@ def source_files() -> list[Path]:
         if path not in paths:
             paths.append(path)
     if not paths:
-        raise FormatError("No local TOML repository sources found in repositories.toml")
+        raise FormatError(f"No local TOML mod_sources found in {INDEX.name}")
     return paths
 
 
 def _self_test() -> None:
-    fixture = '''[[repositories]]
-# 仓库基本信息
+    fixture = '''[[mods]]
 name_i18n.en = "Example"
 enabled = false # keep enabled comment
-name = "Legacy name"
-group = "Legacy group"
 name_i18n.ko = "예시"
 name_i18n.zh-TW = "範例"
 name_i18n.ja = "例"
@@ -264,25 +206,36 @@ repository = "repo"
 download_mode = "release"
 # 仓库备注
 note_i18n.en = """English note"""
-note = "Legacy note"
 note_i18n.zh-CN = """中文备注"""
 note_i18n.ko = """한국어 메모"""
 note_i18n.ja = """日本語メモ"""
 note_i18n.zh-TW = """繁體備註"""
+[[mods.relations.default.rules]]
+kind = "requires"
+guid = "example.core"
+[[mods.relations.by_version]]
+version = ">=2"
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "example.core"
+version = ">=3"
+[[mod_sources]]
+id = "example"
+url = "child.toml"
+[mod_sources.note_i18n]
+en = "Child"
 '''
-    for newline in ("\\n", "\\r\\n"):
-        source = fixture.replace("\\n", newline)
+    for newline in ("\n", "\r\n"):
+        source = fixture.replace("\n", newline)
         formatted, count = format_source_text(source, "self-test.toml")
-        parsed = parse_toml(formatted, "self-test.toml")["repositories"][0]
+        parsed = parse_toml(formatted, "self-test.toml")["mods"][0]
         assert count == 1
         assert formatted.splitlines()[1] == "enabled = false # keep enabled comment"
-        assert all(key not in parsed for key in ("name", "group", "note"))
-        assert parsed["region"] == ""
-        assert list(parsed["name_i18n"]) == NOTE_LOCALE_ORDER
-        assert list(parsed["group_i18n"]) == NOTE_LOCALE_ORDER
-        assert list(parsed["note_i18n"]) == NOTE_LOCALE_ORDER
-        if newline == "\\r\\n":
-            assert "\\n" not in formatted.replace("\\r\\n", ""), "CRLF line endings were not preserved"
+        assert "region" not in parsed
+        for field in ("name_i18n", "group_i18n", "note_i18n"):
+            assert list(parsed[field]) == ["zh-CN", "zh-TW", "en", "ko", "ja"]
+        if newline == "\r\n":
+            assert "\n" not in formatted.replace("\r\n", ""), "CRLF line endings were not preserved"
         again, _ = format_source_text(formatted, "self-test.toml")
         assert again == formatted, "formatter is not idempotent"
 

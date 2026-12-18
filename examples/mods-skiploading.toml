@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 provider = "github"
 username = "CH3NGY2"
 repository = "Overcooked-2-SkipLoading"

@@ -215,10 +215,16 @@ group_i18n.zh-CN  = "GAODA"
 group_i18n.en     = "GAODA"
 note_i18n.zh-CN   = "共 2 张关卡。需要 DIYLevel 框架。"
 note_i18n.en      = "2 levels. Requires the DIYLevel framework."
-asset                 = "daxue_v${version}.zip"
-latest_mapset_version = "0.3.2"
-latest_info_version   = "0.3.2"
-requires              = { "dev.gua.overcooked.diylevel" = ">=0.10.0" }
+asset = "daxue_v${version}.zip"
+asset_versions = [
+  { mapset_version = "0.3.1", info_version = "0.3.1" },
+  { mapset_version = "0.3.2", info_version = "0.3.2" },
+]
+
+[[relations.default.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.10.0"
 -->
 ```
 
@@ -246,13 +252,13 @@ daxue_v0.3.2.zip
 | `note_i18n.<locale>` | 卡片上的**简短**说明（五语） | 退回单语言 `note`；都没有则卡片显示「此地图暂无说明」 |
 | `note` | `note_i18n` 的单语言兜底 | 允许为空 |
 | `asset` | 安装包名模板，`${version}` 是占位符 | 见下方「版本怎么抽」 |
-| `latest_mapset_version` | 作者声明的「这就是最新版」**地图包版本**（旧名 `latest_version` 仍认） | 按数字段取最大 |
-| `latest_info_version` | 该版 `info` 文件**内**的版本号，`tools/oc2-info` 自动写 | 按 `latest_mapset_version` 判定 |
-| `requires` / `compatible` / `conflicts` | 三张关系表，见 §3.4 | 无依赖 |
+| `mapid` | 源维护者为当前地图分配的稳定字符串，见 §3.5 | 无法满足指向本图的关系 |
+| `asset_versions` | 按旧到新列出地图包版本和包内版本，末项最新 | 无表时从匹配的附件提取版本 |
+| `relations` | 默认规则与按当前地图包版本选择的覆盖组，见 §3.4 | 无声明关系 |
 
 `provider`、`username`、`repository`、`tag` 由解析方从「源声明 + Release 本身」补上 —— 那些是仓库坐标，写在每份 note 里只会重复。条目的 `tag` 就是该 Release 的 tag 名。
 
-**为什么有两个版本字段**：`latest_mapset_version` 是地图包（Release）的版本，决定「最新的那条 Release 是哪个」（`0.7 > 0.69` 这种数字比较会得出反的结论，作者写了就以它为准）；`latest_info_version` 是这一版 `info` 文件里作者自报的版本。两者平时相同，但作者升了包版本却忘了改 `info` 里的版本号时会不同 —— 本地读到的版本（来自 `info`）永远追不上包版本，界面就会一直显示「可更新」。管理器于是用 `latest_info_version` 与本地 `info` 版本做**等值**判定：相等即「装的就是最新版」，与包版本怎么比较无关。`tools/oc2-info` 生成块时把 `info` 里的版本写进 `latest_info_version`，作者不用手填。
+每次发布把新版本追加到 `asset_versions` 末尾。`mapset_version` 对应附件名的版本段，`info_version` 对应 ZIP 内 `info` 的实际版本，两者可以不同。版本表非空时只展示表中有对应附件的版本。安装列表反向显示，作者指定的顺序优先于数字排序。
 
 **版本怎么抽**：`asset` 模板里的 `${version}` 会被替换成版本号形状（数字段、点分隔），模板其余部分按字面转义，整串锚定。例如：
 
@@ -261,13 +267,9 @@ asset = "daxue_v${version}.zip"
 # → ^daxue_v(?P<version>[0-9]+(?:\.[0-9]+)*)\.zip$
 ```
 
-省略 `asset` 时，解析方取该 Release 里第一个 `.zip` 资产名反推：找到数字版本号，把两侧的字面文本当锚点拼成正则。因此 `blni_v2.1.zip` 与 `blni_v2.2.zip` 都能被同一个 Release 的条目接住。资产名里推不出版本号时该 Release 会被跳过（warn 里有原因）。
+省略 `asset` 时使用 `${tag}_v${version}.zip`。`release-tags` 模式一张图用一个固定 tag，将新版 ZIP 追加到同一 Release。管理器分页读取 Release 并按声明生成条目，读取失败时请检查对应源的错误提示。
 
-同一张图的多个版本可以放在同一个 Release 的多个资产里，也可以一个版本一个 Release —— `release-tags` 模式下**一个 Release 只代表一张地图**，版本号只影响「版本列表里有哪些可回滚的项」。
-
-**读取成本**：管理器默认每页 50 条、最多 20 页，`<页大小` 或空页即停止，所以一个有 12 个 Release 的仓库只需要 1 次 API 请求。同一个仓库在一次刷新动作里只请求一次（`release_cache` 的 `pass_id` 去重 + 60 秒 TTL），匿名 GitHub 的 60 次/小时因此够用。API 失败时**沿用上一次成功生成的条目**并记 warn —— 第三方源不该因为一次限流或断网从地图页整块消失（用户会以为作者下架了地图）。
-
-`tools/oc2-info` 就是用来生成这段块的：读 ZIP 里的 `info`，按 `--asset` / `--note*` / `--requires` 等参数拼出注释；`latest_info_version` 它自己填，`latest_mapset_version` 由 `--latest`（或 `OC2_MAP_LATEST_VERSION`）给。手动跑用命令行，CI 用 `OC2_MAP_*` 环境变量。
+`tools/oc2-info` 可读取 ZIP 内的 `info` 生成声明块。发布前核对本图 ID、资产版本顺序和关系，确保表中每个版本都有对应的 ZIP。
 
 ### 3.4 依赖声明
 
@@ -276,92 +278,65 @@ asset = "daxue_v${version}.zip"
 - `dev.gua.overcooked.diylevel` ≥ **0.10.0**
 - `oc2.oc2diylevelruntimewloader` ≥ **3.10.2**
 
-两种模式写法不同，语义相同：
+根据地图的实际需要填写版本。以下示例使用 Release 声明块。地图子源在每个表头前加 `maps.`，内联地图加 `map_sources.map.`。所有关系都用数组表，每条规则独立，先写完地图顶层字段。
 
 ```toml
-# [[maps]] / [map_sources.map] 里：写在文件末尾
-[[maps.relations]]
+[[relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 version = ">=0.10.0"
 
-[[maps.relations]]
+[[relations.default.rules]]
 kind = "requires"
 guid = "oc2.oc2diylevelruntimewloader"
 version = ">=3.10.2"
 ```
 
-```toml
-# Release note 的块里：三张内联表
-requires   = { "dev.gua.overcooked.diylevel" = ">=0.10.0" }
-compatible = { "dev.gua.overcooked.diylevel" = ">=0.10.0,<=0.11.9" }
-conflicts  = { "com.example.oldloader" = ">=4.0.0" }
-```
-
-两种写法里的版本边界都是同一个 `version` 字段，语法与 pip 的 requirement specifier 一致：逗号分隔的多个条件取**同时满足**（AND），`""` 或 `"*"` 表示不限，其余写 `>=x`、`>x`、`<=x`、`<x`、`==x`（`=x` 同义）、`!=x`，例如 `">=0.10.0,<0.12.0"`。三条规定：
+`kind` 可取 `requires`、`compatible`、`conflicts`。每条规则只选 `guid`（插件）、`mapid`（目标地图已声明的 ID）或 `filename`（文件）之一。`version` 约束目标插件或地图。逗号分隔的多个条件须同时满足，`""` 或 `"*"` 表示不限，支持 `>=x`、`>x`、`<=x`、`<x`、`==x`（`=x` 同义）、`!=x`。
 
 - **比较符必须写出来**。裸版本号（`version = "0.10.0"`）会被拒绝并记 warn：老写法里 `min_version = "0.10.0"` 是「至少 0.10.0」，若把裸值按「恰好等于」解释，要求会被静默收窄。
 - **`~=` 不支持**。本项目的版本号有 4 段写法（`1.9.8.1` ≡ `1.9.8-beta.1`），`~=1.9.8` 到底锁到哪一段有歧义，请写 `">=1.9.8,<1.10"`。
 - 下限高于上限（`">=2.0,<1.0"`）会被校验拒绝。
 
-需要额外开关时写显式表：
-
-```toml
-conflicts = { "oc2.oc2diylevelruntimewloader" = { version = ">=4.0.0", prerelease = true } }
-```
-
-`optional = true` 表示这条关系只是提示、不参与「缺依赖」判定（只对 `requires` 有意义）。
+`optional = true` 只用于 `requires`，表示可选依赖。插件冲突或兼容规则可用 `prerelease` 限定发布线。
 
 #### 按目录或文件声明冲突
 
-GUID 冲突可以添加 `location`，填写游戏根目录下的相对插件目录。管理器检查该目录及其子目录，省略时检查 `BepInEx/plugins` 及其子目录。
+`location` 填相对游戏根目录的目录，只匹配目标的直接父目录。`filename` 支持 `requires` 和 `conflicts`，可附 64 位十六进制 SHA-256 `hash`。带摘要时文件名和内容必须同时匹配。
 
-地图还可声明普通文件冲突。Release 正文的 `[conflicts]` 里以文件名为键，填 `filepath` 和可选的 SHA-256 `hash`。地图源 TOML 使用 `[[maps.file_conflicts]]`（内联地图使用 `[[map_sources.map.file_conflicts]]`），把文件名单独写入 `filename`。`filepath` 从游戏根目录算起。提供摘要时，先核对声明路径，再按摘要查找插件目录内改名或移位的文件。完整搜索没有命中时，按路径和文件名匹配。 [TOML 子源示例](../examples/maps-document.toml) · [Release 正文示例](../examples/map-release-note.md)
+旧路径冲突独立写入 `[[relations.default.file_conflicts]]`。`filename` 填文件名，`filepath` 填从游戏根目录算起的完整文件路径。带 `hash` 时先核对声明路径，再按摘要查找插件目录内改名或移位的文件。完整搜索没有命中时按路径和文件名匹配。见 [TOML 子源示例](../examples/maps-document.toml)与 [Release 正文示例](../examples/map-release-note.md)。
 
 #### 按地图版本换一套依赖
 
-有些地图在新版本里换了前置（例如把 DIYLevel 的要求从 0.10 提到 0.12）。这时写覆盖表，按「这个 Release 的版本」整套替换关系，而不是逐条改写：
-
 ```toml
-# 源文档里
-[[maps.release_relations]]
+[[relations.by_version]]
 version = ">=2.0.0,<3.0.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.12.0" },
-]
+
+[[relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.12.0"
 ```
 
-```toml
-# Release note 的块里（内层与上面三张表写法一致）
-[[release_relations]]
-version = ">=2.0.0,<3.0.0"
-requires = { "dev.gua.overcooked.diylevel" = ">=0.12.0" }
+外层 `version` 选择当前地图包的 `mapset_version`，内层 `version` 约束目标版本。示例中 2.x 只要求 DIYLevel 0.12.0 及以上。每组至少有一条规则或文件冲突，并须限定当前地图包版本范围。多个覆盖组命中时取下限最高的组，同下限取首组。命中后整组替换默认规则和文件冲突。要保留旧路径冲突，须重写 `[[relations.by_version.file_conflicts]]`。未命中任何组时使用 `default`。
+
+#### 用 oc2-info 生成
+
+本图的 `--mapid` 放在所有关系之前。每条规则用 `--requires`、`--compatible` 或 `--conflicts` 开始，后接一个目标和该条规则的选项。下面的参数片段使用虚构的地图 ID。
+
+```text
+--mapid example.maps.dinner --requires --mapid example.maps.breakfast --version ">=1.0" --conflicts --filename old-layout.json --location BepInEx/plugins/Legacy --relations-for ">=2.0,<3.0" --requires --guid dev.gua.overcooked.diylevel --version ">=0.12.0"
 ```
 
-规则：
+第一个 `--relations-for` 之前的关系属于默认组。每个 `--relations-for` 开始一组针对当前地图包版本的完整覆盖，直到下一组。`--version` 约束当前规则的目标版本。`OC2_MAP_RELATIONS` 接受默认规则的 JSON 数组，例如 `[{"kind":"requires","guid":"dev.gua.overcooked.diylevel","version":">=0.10.0"}]`。逐版本覆盖通过命令行或 TOML 填写。
 
-- 命中的是「版本落在 `version` 区间内」的覆盖表；命中多张时取**区间下限最高**的那张（下限相同取先出现的），它的关系**整体替换**地图的三张表（不合并）。版本列表里只有 Releases 的 tag，`version` 比的是这个 tag 去掉 `v` 之后的值。
-- 一张覆盖表都不命中就沿用地图自己的 `relations`。
-- 写 `version = "*"`、不写 `version`、或内层一条关系都没有的覆盖表会被丢掉并记 warn —— 它会匹配所有版本，效果等于直接改上面三张表，作者却以为限定了范围。
-- 生成用 `tools/oc2-info`：`--relations-for ">=2.0.0,<3.0.0"` 之后的 `--requires/--compatible/--conflicts` 归进这一组，直到下一个 `--relations-for`（写在第一个之前的仍进顶层三张表），区间不能是 `*` 或空、每组至少要有一条关系；CI 里同一件事用 `OC2_MAP_RELEASE_RELATIONS`（JSON 数组，每项 `version` + 三张表，与命令行合并后 `version` 不许重复）。`--print` 回读校验同形态，只认三张表（手写的 `relations = [{ kind, guid, version }]` 数组管理器认、工具不认）。不给覆盖组时输出与旧版逐字节一致。
-
-`[[maps.relations]]` **必须写在条目末尾**：TOML 里 `[[maps.relations]]` 之后的所有键都属于那个 relation 表。写在地图字段中间会把后面的 `level_set_name` 等字段吞进 relation，表现是「字段明明写了却报缺失」。
-
-管理器会对照本机已装插件版本判定是否满足，在卡片上显示依赖提醒：必须依赖没满足时一律是「缺依赖」（与 MOD 卡片是同一枚 key `modsOnline.missingDep`，不是自造的「依赖缺失」；线上有满足区间的候选仓库时标签可点去安装），兼容关系差一个版本时才是「可安装」（`tools.installable`，可点去安装）；详情抽屉的「说明」页里有一张**依赖表**（排在备注上方，与分割线隔开；表头 `MOD / 关系 / 要求 / 状态` 本身就是标题，没有额外的「依赖框架」小标题），逐条列出「哪个依赖 / 版本要求多少 / 本机是否满足」。这张表与 MOD 安装页、MOD 管理页的依赖表是同一个组件（`DependencyTable.vue`）与同一份行构造逻辑（`src/dependencyRows.ts`）：名称按「在线 MOD 仓库卡片名 → 本地已装 MOD 的安装包标题 → GUID」解析，所以这里显示的是作者在源文档里给框架起的名字，而不是 `required_frameworks` 里的 GUID；关系列只在出现非 `requires` 的关系时才出现。
-
-状态列的标签与卡片上的状态标签同一档（`.state-tag` + `theme.ts` 色阶）。**满足时只写「已满足」，不带版本号** —— 版本写在「要求」列，状态列只回答「现在行不行」。地图与 MOD 走**同一套**结论：必须依赖缺了就写「缺依赖」，线上有候选仓库时**可点**（跳到 MOD 安装页里那张能提供它的仓库卡片）、没有来源时不可点；兼容关系差一个版本写「可安装」并且**可点**。
-
-判定只有一处：`dependencyRows.ts`（依赖表行 + 跳转）与 `modRelations.ts::relationTagView`（卡片标签 + 落点，`dependencyTagFor` 只做「装了才显示」的门控），四个页面（MOD 安装 / MOD 管理 / 地图安装 / 地图管理）统一调用。关卡集的关系声明来源也与依赖表同一条链（`levelSetStatus.ts::levelSetRelationStatuses`）：绑定在线地图就用它的声明，地图源下线或本地导入的图才退回 `info` 快照里的 `relations`。
-
-依赖声明还有一份**快照**：地图安装成功时，管理器把该地图仓库的 `relations` 写进数据根的 `manifests/map-relations.json`（管理器侧清单，不写进游戏目录）；之后每次刷新地图源、检测更新都由 `sync_dependency_snapshots` 按线上声明整体重写（配置里已删除的地图条目会从快照里消失）。地图源被删或下线后，本地关卡集的依赖表从这份快照渲染，不会凭空消失 —— 在线与本地不一致时以在线为准。
-
-满足性判定只发生在**管理器前端**：后端只把 `relations` 原样解析成声明（`MapInfo.relations`），不再为它重扫 `BepInEx/plugins`。地图管理页用 Dashboard 已经扫描到的本机 MOD 列表比对，所以没探测到游戏目录时卡片标签显示「无法判定」，而不是错误地报「缺失」（依赖表本身没有「无法判定」这一档，那种情况下写的是「未安装」）。
-
-判定不满足时**不阻止安装**（用户可能想先装地图再升级框架），但提示会明确说「装上后地图仍无法加载」。
+发布后在管理器中分别选择命中和未命中覆盖组的版本，逐条核对依赖表中的目标、要求和状态。已安装地图按本地安装版本选组。
 
 ### 3.5 身份与 ID
 
-map 条目的 ID 由「源 ID + author + level_set_name（+ 中文名）」派生，**不含 tag**，因此：
+`mapid` 用于地图和 MOD 的关系引用。由源维护者分配稳定字符串，写在当前 `[[maps]]`、`[map_sources.map]` 或 `oc2-map` 块的顶层，放在关系表之前。同一地图的版本和镜像保持相同 ID。无 ID 的地图仍可安装，但不能满足地图关系。不要用作者、中英文集名、tag 或内部 ID 拼出 `mapid`。
+
+管理器另有用于缓存和去重的内部条目 ID。它与源、作者和集名有关，独立于关系引用。
 
 - 刷新源树不会改变 ID，Release 缓存、用户的手动禁用都能接回；
 - 改动 `author` 或 `level_set_name` 等于发布一张新地图，旧条目的缓存不会跟过来；
@@ -377,7 +352,7 @@ map 条目的 ID 由「源 ID + author + level_set_name（+ 中文名）」派�
 2. **相对路径** —— 相对**当前文档所在位置**解析。远程文档以重定向后的真实地址为基准；内置资源以自身所在目录为基准；
 3. **内置资源名** —— 仅在内置快照里有效。
 
-文档里先写 `[[maps]]` 条目（字段同 §3.2），末尾写 `[[maps.relations]]`；同一份文档里的地图都来自同一个仓库时，可以把坐标写在顶部 `[bundle]`：
+先写 `[[maps]]` 的地图字段，再逐条写 `[[maps.relations.default.rules]]`。如果多张地图来自同一仓库，可以像下面这样用 `[bundle]` 提供公共坐标。
 
 ```toml
 [bundle]
@@ -453,7 +428,7 @@ builtin = true
 发布约定：
 
 - `repository` 模式：一个仓库只放一张图，tag 建议用 `v0.73` 这类写法；
-- `release-tags` 模式：**一张图一个 tag**，tag 名随便取（`daxue`、`chan` 都行），版本追加成同一 Release 下的新资产，或者发一个新 Release 再放这一版的资产；
+- `release-tags` 模式下**一张图一个 tag**，例如 `daxue`。新版追加为同一 Release 的新资产，并同步追加 `asset_versions`。
 - 资产名建议带版本（`rw_v0.73.zip`、`daxue_v0.3.2.zip`），模板或规则就能只取正式包，避免把源码 ZIP 也选进来；
 - GitHub 资产若带 `sha256:` 摘要，管理器会在安装前校验；Gitee 不提供摘要，只校验长度与 ZIP 结构。
 
@@ -465,15 +440,15 @@ builtin = true
 2. `level_set_name` / `author` 与 `info` 完全一致（大小写不敏感）；
 3. `group_i18n` 写作者显示名；
 4. `asset_rules` 能唯一选中正式包；
-5. `relations` 写在文件末尾，版本号与当前基线一致；
+5. 关系写在本图字段之后，每条默认规则独占一个 `[[map_sources.map.relations.default.rules]]`。引用地图时核对目标 `mapid`。
 6. 至少发布一个 Release，且它能被「刷新」拉到。
 
 `release-tags` 模式：
 
 1. 每个该被认作地图的 Release 都带 `<!-- oc2-map … -->` 块，块里至少有 `level_set_name`；
 2. 块里的 `level_set_name` / `author` 与 ZIP 里 `info` 一致；
-3. `asset` 模板（或资产名本身）能抽出版本号；
-4. `note_i18n` 五语写全（或至少 `zh-CN`），玩家才看得到卡片说明；
+3. `asset_versions` 从旧到新排列，末项最新，每个版本都能按模板找到附件。
+4. 若其他地图或 MOD 需要引用本图，核对块顶层的 `mapid` 与已公布 ID 一致。
 5. 仓库地址与 `maps.toml` 里声明的 `provider` / `username` / `repository` 完全一致；
 6. 源加载时管理器会自动读这个仓库的 Release；发完新 tag 后在管理器里点一次「刷新地图源」。
 
@@ -490,8 +465,8 @@ builtin = true
 | 卡片说明永远显示「此地图暂无说明」 | 块里没写 `note_i18n`（或 `note`）；块外面的正文是版本更新日志，不是卡片说明 |
 | 安装报「与来源声明不一致」 | ZIP 里的 `levelSetName`/`author` 与 note 块里的不一致 |
 | 安装报「有 N 个关卡集」 | ZIP 里放了多个关卡集，请拆成多个仓库/Release |
-| 装上但游戏里没有 | 缺 `relations` 声明的框架，或框架版本不满足 `version` 区间（含按版本覆盖的表没命中） |
-| 卡片显示「缺依赖」 | 本机缺 `diylevel` 或 Web Runtime 之一，或版本低于基线；标签悬停会列出缺的 GUID 与版本要求，详情里的依赖表逐条说明 |
+| 装上但游戏里没有 | 检查 `relations` 生效组是否写齐前置，以及本机框架是否启用并满足版本要求 |
+| 地图关系未满足 | 对照目标地图的显式 `mapid`、已安装版本和依赖表，确认没有把本图 ID 填到目标规则里 |
 | 改字段后没生效 | 改的是 `author` / `level_set_name`（身份变了），或配置里的 ID 已被旧条目占用 |
 | 卡片显示「规则缺少版本号」 | `document` tag 模式下正则没写捕获组，或没写成 `^…$` 整串锚定 |
 | 第三方源加载失败并提示相对子源 | 源文档放在 Release 资产里，里面的子源必须写绝对地址（见 §3.7） |

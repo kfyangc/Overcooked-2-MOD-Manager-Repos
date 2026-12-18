@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "自制图食材版本修复"
@@ -46,7 +46,7 @@ note_i18n.zh-TW = """修復自製地圖裡「鍋、攪拌碗放不進正確食�
 note_i18n.en = """Fixes DIY-level pans, pots and mixers rejecting the right food when the author's allowed list names the base-game copy of an ingredient but the level hands out the DLC copy, or the other way round.
 It only adds same-named variants of foods already on the list and never changes map files. **All players should install it for online play.**"""
 
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 version = ">=0.11.0"

@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "DIYLevel - 自定义关卡"
@@ -848,37 +848,47 @@ flowchart TD
 カスタムマップの制作、インストール、プレイに関する情報交換を歓迎します。
 """
 # # 依赖长消息分片修复 0.2.3及以上
-# [[repositories.relations]]
+# [[mods.relations.default.rules]]
 # kind = "requires"
 # guid = "com.ch3ngyz.plugin.overcooked2.diylevel.multipartmessagefix"
 # version = ">=0.2.3"
 # # 依赖体验优化 1.14.2及以上
-# [[repositories.relations]]
+# [[mods.relations.default.rules]]
 # kind = "requires"
 # guid = "com.ch3ngyz.plugin.diylevel.sorting"
 # version = ">=1.14.2"
 # # 依赖fastinit 1.9.6及以上
-# [[repositories.relations]]
+# [[mods.relations.default.rules]]
 # kind = "requires"
 # guid = "oc2.diylevel.fastinit"
 # version = ">=1.9.6"
 
 # 排斥fastinit 1.3
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "yang.oc2.diylevel.fastinit"
 version = "==1.3.0"
 
-[[repositories.release_relations]]
+[[mods.relations.by_version]]
 version = ">=0.10.0,<=0.11.1"
-relations = [
-    { kind = "requires", guid = "com.ch3ngyz.plugin.overcooked2.diylevel.multipartmessagefix", version = ">=0.2.3" },
-    { kind = "requires", guid = "com.ch3ngyz.plugin.diylevel.sorting", version = ">=1.15.1" },
-    { kind = "requires", guid = "oc2.diylevel.fastinit", version = ">=1.9.7" }
-]
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "com.ch3ngyz.plugin.overcooked2.diylevel.multipartmessagefix"
+version = ">=0.2.3"
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "com.ch3ngyz.plugin.diylevel.sorting"
+version = ">=1.15.1"
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "oc2.diylevel.fastinit"
+version = ">=1.9.7"
 
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "投掷一切 MOD"
@@ -1022,7 +1032,7 @@ note_i18n.ja = """
 - 「アーケード公開」に入ると、他のプレイヤーへの影響を避けるため自動的に無効になります。
 """
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "喷气背包 MOD"
@@ -1178,7 +1188,7 @@ note_i18n.ja = """
 - 有効にすると重力が本来の5分の1になり、すべての天井が取り除かれるため、Jet キーを押さなくても空中に浮かぶ方法が多数あります。
 """
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "更多菜单 MOD"
@@ -1322,7 +1332,7 @@ note_i18n.ja = """
 - 「アーケード公開」では使用できません。
 """
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "换位 MOD"
@@ -1430,7 +1440,7 @@ note_i18n.ja = """
 - アーケード MOD の位置交換機能と互換性があります。この MOD をインストールした後、ホスト位置を変更するとアーケード MOD の設定も同期して変更され、その逆も同様です。
 """
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "随机食材 MOD"
@@ -1562,7 +1572,7 @@ note_i18n.ja = """
 - 「アーケード公開」では使用できません。
 """
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "困难敌群 MOD"

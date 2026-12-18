@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "DIYLevel Web 前置"
@@ -606,23 +606,28 @@ note_i18n.ja = '''
 '''
 
 # 依赖 DIYLevel 框架：此前置单独安装无效
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 # 分版本依赖
-[[repositories.release_relations]]
+[[mods.relations.by_version]]
 version = ">=3.10.2,<4.0.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.10.0,<0.11.0" },
-]
-# 分版本依赖
-[[repositories.release_relations]]
-version = ">=4.0.0,<5.0.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.11.0,<0.12.0" },
-]
 
-[[repositories]]
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.10.0,<0.11.0"
+
+# 分版本依赖
+[[mods.relations.by_version]]
+version = ">=4.0.0,<5.0.0"
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.11.0,<0.12.0"
+
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "DIYLevel Web 前置"
@@ -1228,31 +1233,36 @@ note_i18n.ja = '''
 '''
 
 # 依赖 DIYLevel 框架：此前置单独安装无效
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 # 分版本依赖
-[[repositories.release_relations]]
+[[mods.relations.by_version]]
 version = ">=3.10.2,<4.0.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.10.0,<0.11.0" },
-]
-# 分版本依赖
-[[repositories.release_relations]]
-version = ">=4.0.0,<5.0.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.11.0,<0.12.0" },
-]
 
-[repositories.release_asset_digests."3.10.2"]
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.10.0,<0.11.0"
+
+# 分版本依赖
+[[mods.relations.by_version]]
+version = ">=4.0.0,<5.0.0"
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.11.0,<0.12.0"
+
+[mods.release_asset_digests."3.10.2"]
 "OC2DIYLevelRuntimeWLoader_v3.10.2_20261029.zip" = "01bbb2afc6bf03c792a26b7739b7ea7da229d33e006ee3b37cdf2d4eba4c34de"
 
-[repositories.release_asset_digests."4.0.0"]
+[mods.release_asset_digests."4.0.0"]
 "OC2DIYLevelRuntimeWLoader_v4.0.0_20261115.z01" = "5b0f7c055b6b5afeef63b4e6f795d60e319ab13ddd9e3f4506c5494920b7b610"
 "OC2DIYLevelRuntimeWLoader_v4.0.0_20261115.z02" = "8b8050db15a97e285b4702267813a5b53a3538bf8071a145b129b7d8c43d8607"
 "OC2DIYLevelRuntimeWLoader_v4.0.0_20261115.zip" = "cda72762bfa1e7ac5b0f157e7c19133cfea885cabc952343756a3720529d7f05"
 
-[repositories.release_asset_digests."4.2.0"]
+[mods.release_asset_digests."4.2.0"]
 "OC2DIYLevelRuntimeWLoader_v4.2.0_20261203.z01" = "3ce94802e8adb4818f526ae14779a88f9b6f7a8fec8b573d2c00d8e21c61a042"
 "OC2DIYLevelRuntimeWLoader_v4.2.0_20261203.z02" = "5312c605774a0caba33ba3008d9c3756e2145f0f7a4037085337e92121207ae2"
 "OC2DIYLevelRuntimeWLoader_v4.2.0_20261203.zip" = "d913e0736ffeceb72c7a1640b474f6f8e91d8a30a97145a2c9f74e092b4af174"

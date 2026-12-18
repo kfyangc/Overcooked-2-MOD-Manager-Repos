@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "厨神秘典"
@@ -440,33 +440,114 @@ note_i18n.ja = """
 この MOD は遊びと練習のためのものです。スコア稼ぎや、ほかのプレイヤーの迷惑になる使い方は控えてください。
 """
 
-[[repository_sources]]
-id = "repositories-xingkong2026"
+[[mods]]
+enabled = true
+# 仓库基本信息
+name_i18n.zh-CN = "最大订单数修复 星空"
+name_i18n.zh-TW = "最大訂單數修復 星空"
+name_i18n.en = "Max Order Count Fix"
+name_i18n.de = "Korrektur des Bestellzählers"
+name_i18n.fr = "Correction du compteur de commandes"
+name_i18n.it = "Correzione del contatore degli ordini"
+name_i18n.es-ES = "Corrección del contador de pedidos"
+name_i18n.ru = "Исправление счётчика заказов"
+name_i18n.pl = "Poprawka licznika zamówień"
+name_i18n.pt-BR = "Correção do contador de pedidos"
+name_i18n.ko = "주문 수 집계 오류 수정"
+name_i18n.ja = "注文数のカウント不具合修正"
+group_i18n.zh-CN = "星空小工具"
+group_i18n.zh-TW = "星空小工具"
+group_i18n.en = "XingKong Tools"
+group_i18n.de = "XingKong-Werkzeuge"
+group_i18n.fr = "Outils de XingKong"
+group_i18n.it = "Strumenti di XingKong"
+group_i18n.es-ES = "Herramientas de XingKong"
+group_i18n.ru = "Инструменты XingKong"
+group_i18n.pl = "Narzędzia XingKong"
+group_i18n.pt-BR = "Ferramentas do XingKong"
+group_i18n.ko = "XingKong 도구"
+group_i18n.ja = "XingKong のツール"
+provider = "gitcode"
+username = "xingkong123456"
+repository = "maxorderfix"
 region = ""
-url = "https://raw.gitcode.com/xingkong123456/oc2-mods/raw/main/mods.toml"
-[repository_sources.nickname_i18n]
-zh-CN = "其他MOD"
-zh-TW = "其他MOD"
-en = "Others MOD"
-ko = "기타 MOD"
-ja = "その他の MOD"
-de = "Weitere MODs"
-fr = "Autres MODs"
-it = "Altre MOD"
-es-ES = "Otros MODs"
-ru = "Другие моды"
-pl = "Inne mody"
-pt-BR = "Outros mods"
-# [repository_sources.note_i18n]
-# zh-CN = "小红书 @星空 - ID: 2984656357"
-# zh-TW = "小红书 @星空 - ID: 2984656357"
-# en = "RedNote @星空 - ID: 2984656357"
-# ko = "RedNote @星空 - ID: 2984656357"
-# ja = "RedNote @星空 - ID: 2984656357"
-# de = "RedNote @星空 – ID: 2984656357"
-# fr = "RedNote @星空 – ID : 2984656357"
-# it = "RedNote @星空 – ID: 2984656357"
-# es-ES = "RedNote @星空 – ID: 2984656357"
-# ru = "RedNote @星空 — ID: 2984656357"
-# pl = "RedNote @星空 – ID: 2984656357"
-# pt-BR = "RedNote @星空 – ID: 2984656357"
+platform = ""
+
+# 下载方式
+download_mode = "release"
+
+# Release 参数
+channel = "all"
+max_release_count = 10
+asset_rules = [{ type = "glob", value = "最大订单数修复星空-*.zip" }]
+
+# 本地 MOD 识别绑定
+plugin_guid = "com.xingkong.maxorderfix"
+local_product_name = "最大订单数修复 星空"
+local_original_filename = "最大订单数修复-星空.dll"
+version_regex = ""
+
+# 安装目录：ZIP 自带 BepInEx/，从游戏根目录展开。
+install_target = ""
+
+# 仓库备注
+note_i18n.zh-CN = """
+联机时，单关成功交付的订单数超过 255 单后会从零重新计数，例如交付 366 单只显示 110 单。此 MOD 修复了这个显示问题。交付不超过 255 单时，游戏行为不变。
+
+**每位玩家都需要安装**才能看到正确的订单数。此 MOD 不影响分数、网络协议或存档。
+"""
+note_i18n.zh-TW = """
+連線遊玩時，單一關卡成功送出的訂單數超過 255 筆後會從零重新計算，例如送出 366 筆只顯示 110 筆。此 MOD 修正了這個顯示問題。送出不超過 255 筆時，遊戲行為不變。
+
+**每位玩家都需要安裝**才能看到正確的訂單數。此 MOD 不影響分數、網路通訊協定或存檔。
+"""
+note_i18n.en = """
+In online co-op, the order counter resets to zero after 255 deliveries in a level, so 366 deliveries appear as 110. This mod fixes the displayed total. Levels with 255 or fewer deliveries are unaffected.
+
+**Each player must install the mod** to see the correct count. Scores, the network protocol and save files are unchanged.
+"""
+note_i18n.de = """
+Im Online-Koop springt der Zähler nach 255 ausgelieferten Bestellungen in einem Level auf null zurück. Bei 366 Bestellungen zeigt er daher nur 110 an. Diese Mod korrigiert die Anzeige. Bis einschließlich 255 Bestellungen bleibt alles unverändert.
+
+**Alle müssen die Mod installieren**, um die richtige Anzahl zu sehen. Punktestand, Netzwerkprotokoll und Spielstände bleiben unverändert.
+"""
+note_i18n.fr = """
+En coopération en ligne, le compteur revient à zéro après 255 commandes livrées dans un niveau. Il affiche donc 110 pour 366 commandes. Ce mod corrige l’affichage. Jusqu’à 255 commandes, rien ne change.
+
+**Chaque joueur doit installer le mod** pour voir le bon total. Le score, le protocole réseau et les sauvegardes restent inchangés.
+"""
+note_i18n.it = """
+In cooperativa online, il contatore si azzera dopo 255 ordini consegnati in un livello. Per esempio, mostra 110 ordini anziché 366. Questa mod corregge il totale visualizzato. Fino a 255 ordini non cambia nulla.
+
+**Ogni giocatore deve installare la mod** per vedere il totale corretto. Punteggio, protocollo di rete e salvataggi restano invariati.
+"""
+note_i18n.es-ES = """
+En el modo cooperativo en línea, el contador vuelve a cero tras entregar 255 pedidos en un nivel. Por ejemplo, muestra 110 pedidos en lugar de 366. Este mod corrige el total que aparece en pantalla. Hasta los 255 pedidos, nada cambia.
+
+**Cada jugador debe instalar el mod** para ver el total correcto. La puntuación, el protocolo de red y las partidas guardadas no cambian.
+"""
+note_i18n.ru = """
+В совместной игре по сети счётчик обнуляется после 255 выполненных заказов за уровень. Например, вместо 366 заказов он показывает 110. Мод исправляет отображение итогового числа заказов. До 255 заказов включительно ничего не меняется.
+
+**Каждому игроку нужно установить мод**, чтобы видеть верное число заказов. Мод не меняет очки, сетевой протокол и сохранения.
+"""
+note_i18n.pl = """
+W grze sieciowej licznik zeruje się po zrealizowaniu 255 zamówień na jednym poziomie. Na przykład zamiast 366 zamówień pokazuje 110. Ten mod poprawia wyświetlaną liczbę. Do 255 zamówień włącznie nic się nie zmienia.
+
+**Każdy gracz musi zainstalować mod**, aby widzieć prawidłową liczbę zamówień. Mod nie zmienia punktacji, protokołu sieciowego ani zapisów gry.
+"""
+note_i18n.pt-BR = """
+No modo cooperativo online, o contador zera após 255 pedidos entregues em uma fase. Por exemplo, ele mostra 110 pedidos em vez de 366. Este mod corrige o total exibido. Até 255 pedidos, nada muda.
+
+**Cada jogador precisa instalar o mod** para ver o total correto. A pontuação, o protocolo de rede e os dados salvos permanecem inalterados.
+"""
+note_i18n.ko = """
+온라인 협동 플레이에서 한 스테이지의 주문을 255건 처리하면 다음 주문부터 카운터가 0으로 돌아가 366건을 처리해도 110건으로 표시됩니다. 이 모드는 표시 오류를 수정합니다. 255건까지는 기존과 동일하게 작동합니다.
+
+정확한 주문 수를 보려면 **모든 플레이어가 모드를 설치해야 합니다**. 점수, 네트워크 프로토콜, 저장 데이터에는 영향을 주지 않습니다.
+"""
+note_i18n.ja = """
+オンライン協力プレイでは、1 ステージで提供した料理が 255 件を超えると、カウントがゼロに戻り、366 件提供しても 110 件と表示されます。この MOD は表示件数を修正します。255 件までは従来どおりです。
+
+全員が正しい件数を確認するには、**各プレイヤーが MOD をインストールする必要があります**。スコア、通信プロトコル、セーブデータには影響しません。
+"""

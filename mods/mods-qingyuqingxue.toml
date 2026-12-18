@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "DIYLevel 地图搜索"
@@ -127,10 +127,10 @@ note_i18n.ja = """
 """
 
 # 依赖 DIYLevel
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "compatible"
 guid = "com.ch3ngyz.plugin.diylevel.sorting"

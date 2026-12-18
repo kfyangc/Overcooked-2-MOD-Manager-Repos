@@ -1,7 +1,7 @@
 # 将此文件和 mods-skiploading.toml 放在同一目录。向管理器添加此文件的原始内容地址。
 type = "mod"
 
-[[repository_sources]]
+[[mod_sources]]
 id = "example-skiploading"
 url = "./mods-skiploading.toml"
 nickname_i18n.zh-CN = "示例工具"

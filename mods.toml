@@ -2,12 +2,12 @@ type = "mod"
 
 # 仓库源索引：具体 MOD 配置位于下方相对路径指向的子源文件。
 # 子源按基本信息、下载方式、对应参数与资产规则、安装目录、备注排列。
-# [[repository_sources]] 的顺序决定源在管理器中的展示顺序。
-[[repository_sources]]
+# [[mod_sources]] 的顺序决定源在管理器中的展示顺序。
+[[mod_sources]]
 id = "repositories-azhe-settings-manager"
 region = ""
 url = "mods/mods-azhe-settings-manager.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "MOD 设置管理器"
 zh-TW = "MOD 設定管理器"
 en = "MOD Settings Managers"
@@ -20,7 +20,7 @@ es-ES = "Gestores de ajustes de MODs"
 ru = "Менеджеры настроек модов"
 pl = "Menedżery ustawień modów"
 pt-BR = "Gerenciadores de configurações de mods"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "游戏内 MOD 设置工具"
 zh-TW = "遊戲內 MOD 設定工具"
 en = "In-game MOD configuration tools"
@@ -35,11 +35,11 @@ pl = "Narzędzia do konfigurowania modów w grze"
 pt-BR = "Ferramentas para configurar mods dentro do jogo"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-azhe-hostutilities"
 region = ""
 url = "mods/mods-azhe-hostutilities.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "街机MOD"
 zh-TW = "街機MOD"
 en = "HostUtilities MOD"
@@ -52,7 +52,7 @@ es-ES = "MOD HostUtilities"
 ru = "Мод HostUtilities"
 pl = "Mod HostUtilities"
 pt-BR = "Mod HostUtilities"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "阿哲 - 小红书：Azhe是阿哲 - ID：5566308341"
 zh-TW = "阿哲 - 小紅書：Azhe是阿哲 - ID：5566308341"
 en = "RedNote: Azhe是阿哲 - ID: 5566308341"
@@ -67,11 +67,11 @@ pl = "RedNote: Azhe是阿哲 – ID: 5566308341"
 pt-BR = "RedNote: Azhe是阿哲 – ID: 5566308341"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-azhe-others"
 region = ""
 url = "mods/mods-azhe-others.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "其他MOD"
 zh-TW = "其他MOD"
 en = "Others MOD"
@@ -84,7 +84,7 @@ es-ES = "Otros MODs"
 ru = "Другие моды"
 pl = "Inne mody"
 pt-BR = "Outros mods"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "阿哲 - 小红书：Azhe是阿哲 - ID：5566308341"
 zh-TW = "阿哲 - 小紅書：Azhe是阿哲 - ID：5566308341"
 en = "RedNote: Azhe是阿哲 - ID: 5566308341"
@@ -99,11 +99,11 @@ pl = "RedNote: Azhe是阿哲 – ID: 5566308341"
 pt-BR = "RedNote: Azhe是阿哲 – ID: 5566308341"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-azhe-game-fixes"
 region = ""
 url = "mods/mods-azhe-game-fixes.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "游戏修复"
 zh-TW = "遊戲修復"
 en = "Game Fixes"
@@ -116,7 +116,7 @@ es-ES = "Correcciones del juego"
 ru = "Исправления игры"
 pl = "Poprawki gry"
 pt-BR = "Correções do jogo"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "阿哲 - 小红书：Azhe是阿哲 - ID：5566308341"
 zh-TW = "阿哲 - 小紅書：Azhe是阿哲 - ID：5566308341"
 en = "RedNote: Azhe是阿哲 - ID: 5566308341"
@@ -131,11 +131,11 @@ pl = "RedNote: Azhe是阿哲 – ID: 5566308341"
 pt-BR = "RedNote: Azhe是阿哲 – ID: 5566308341"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-qingyuqingxue"
 region = ""
 url = "mods/mods-qingyuqingxue.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "清雨青雪"
 zh-TW = "清雨青雪"
 en = "QingyuQingxue"
@@ -148,7 +148,7 @@ es-ES = "QingyuQingxue"
 ru = "QingyuQingxue"
 pl = "QingyuQingxue"
 pt-BR = "QingyuQingxue"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "小红书：清雨青雪 - ID：94575050243"
 zh-TW = "小紅書：清雨青雪 - ID：94575050243"
 en = "RedNote: 清雨青雪 - ID: 94575050243"
@@ -163,11 +163,11 @@ pl = "RedNote: 清雨青雪 – ID: 94575050243"
 pt-BR = "RedNote: 清雨青雪 – ID: 94575050243"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-kfyangc"
 region = ""
 url = "mods/mods-kfyangc.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "漆雕帆船"
 zh-TW = "漆雕帆船"
 en = "Qidiao Fanchuan"
@@ -180,7 +180,7 @@ es-ES = "Qidiao Fanchuan"
 ru = "Qidiao Fanchuan"
 pl = "Qidiao Fanchuan"
 pt-BR = "Qidiao Fanchuan"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "小红书：漆雕帆船 - ID：5669571205"
 zh-TW = "小紅書：漆雕帆船 - ID：5669571205"
 en = "RedNote: 漆雕帆船 - ID: 5669571205"
@@ -195,11 +195,11 @@ pl = "RedNote: 漆雕帆船 – ID: 5669571205"
 pt-BR = "RedNote: 漆雕帆船 – ID: 5669571205"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-foamp"
 region = ""
 url = "mods/mods-foamp.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "纸沫"
 zh-TW = "紙沫"
 en = "Zhi Mo"
@@ -212,7 +212,7 @@ es-ES = "Zhi Mo"
 ru = "Zhi Mo"
 pl = "Zhi Mo"
 pt-BR = "Zhi Mo"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "小红书：纸沫 - ID：5696399896"
 zh-TW = "小紅書：紙沫 - ID：5696399896"
 en = "RedNote: 纸沫 - ID: 5696399896"
@@ -227,11 +227,11 @@ pl = "RedNote: 纸沫 – ID: 5696399896"
 pt-BR = "RedNote: 纸沫 – ID: 5696399896"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-xiaogao-baodao"
 region = ""
 url = "mods/mods-xiaogao-baodao.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "小糕报到"
 zh-TW = "小糕報到"
 en = "XiaoGaoBaoDao"
@@ -244,7 +244,7 @@ es-ES = "Xiao Gao Bao Dao"
 ru = "Xiao Gao Bao Dao"
 pl = "Xiao Gao Bao Dao"
 pt-BR = "Xiao Gao Bao Dao"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "哔哩哔哩：小糕报到 - UID：24913456"
 zh-TW = "哔哩哔哩：小糕報到 - UID：24913456"
 en = "Bilibili: 小糕报到 - UID: 24913456"
@@ -259,11 +259,11 @@ pl = "Bilibili: 小糕报到 – UID: 24913456"
 pt-BR = "Bilibili: 小糕报到 – UID: 24913456"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-xingkong2026"
 region = ""
 url = "mods/mods-xingkong2026.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "星空"
 zh-TW = "星空"
 en = "StarSky"
@@ -276,7 +276,7 @@ es-ES = "StarSky"
 ru = "StarSky"
 pl = "StarSky"
 pt-BR = "StarSky"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "小红书：星空 - ID：2984656357"
 zh-TW = "小紅書：星空 - ID：2984656357"
 en = "RedNote: 星空 - ID: 2984656357"
@@ -291,11 +291,11 @@ pl = "RedNote: 星空 – ID: 2984656357"
 pt-BR = "RedNote: 星空 – ID: 2984656357"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-sweekie"
 region = ""
 url = "mods/mods-sweekie.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "屿风"
 zh-TW = "屿风"
 en = "Sweekie"
@@ -308,7 +308,7 @@ pl = "Sweekie"
 pt-BR = "Sweekie"
 ko = "Sweekie"
 ja = "Sweekie"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "哔哩哔哩：-小小星 - UID：450205453"
 zh-TW = "哔哩哔哩：-小小星 - UID：450205453"
 en = "Bilibili: -小小星 - UID: 450205453"
@@ -323,11 +323,62 @@ ko = "빌리빌리: -小小星 - UID: 450205453"
 ja = "ビリビリ：-小小星 - UID：450205453"
 
 
-[[repository_sources]]
+[[mod_sources]]
+id = "repositories-conversun"
+region = ""
+url = "mods/mods-conversun.toml"
+[mod_sources.nickname_i18n]
+zh-CN = "conversun"
+zh-TW = "conversun"
+en = "conversun"
+ko = "conversun"
+ja = "conversun"
+de = "conversun"
+fr = "conversun"
+it = "conversun"
+es-ES = "conversun"
+ru = "conversun"
+pl = "conversun"
+pt-BR = "conversun"
+[mod_sources.note_i18n]
+zh-CN = "GitHub：conversun"
+zh-TW = "GitHub：conversun"
+en = "GitHub: conversun"
+ko = "GitHub: conversun"
+ja = "GitHub: conversun"
+de = "GitHub: conversun"
+fr = "GitHub : conversun"
+it = "GitHub: conversun"
+es-ES = "GitHub: conversun"
+ru = "GitHub: conversun"
+pl = "GitHub: conversun"
+pt-BR = "GitHub: conversun"
+
+
+[[mod_sources]]
+id = "repositories-lianying"
+region = ""
+url = "mods/mods-lianying.toml"
+[mod_sources.nickname_i18n]
+zh-CN = "连营"
+zh-TW = "連營"
+en = "Lianying"
+ko = "Lianying"
+ja = "連営"
+de = "Lianying"
+fr = "Lianying"
+it = "Lianying"
+es-ES = "Lianying"
+ru = "Lianying"
+pl = "Lianying"
+pt-BR = "Lianying"
+
+
+[[mod_sources]]
 id = "repositories-guojia99"
 region = ""
 url = "mods/mods-guojia99.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "嘉吖"
 zh-TW = "嘉吖"
 en = "Jia Ya"
@@ -340,7 +391,7 @@ es-ES = "Jia Ya"
 ru = "Jia Ya"
 pl = "Jia Ya"
 pt-BR = "Jia Ya"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "DIYLevel Web前置"
 zh-TW = "DIYLevel Web前置"
 en = "DIYLevel Web Runtime"
@@ -355,11 +406,11 @@ pl = "Środowisko uruchomieniowe Web dla DIYLevel"
 pt-BR = "Ambiente de execução web do DIYLevel"
 
 
-[[repository_sources]]
+[[mod_sources]]
 id = "repositories-gua"
 region = ""
 url = "mods/mods-gua.toml"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "G_U_A"
 zh-TW = "G_U_A"
 en = "G_U_A"
@@ -372,34 +423,3 @@ es-ES = "G_U_A"
 ru = "G_U_A"
 pl = "G_U_A"
 pt-BR = "G_U_A"
-
-[[repository_sources]]
-id = "repositories-conversun"
-region = ""
-url = "mods/mods-conversun.toml"
-[repository_sources.nickname_i18n]
-zh-CN = "conversun"
-zh-TW = "conversun"
-en = "conversun"
-ko = "conversun"
-ja = "conversun"
-de = "conversun"
-fr = "conversun"
-it = "conversun"
-es-ES = "conversun"
-ru = "conversun"
-pl = "conversun"
-pt-BR = "conversun"
-[repository_sources.note_i18n]
-zh-CN = "GitHub：conversun"
-zh-TW = "GitHub：conversun"
-en = "GitHub: conversun"
-ko = "GitHub: conversun"
-ja = "GitHub: conversun"
-de = "GitHub: conversun"
-fr = "GitHub : conversun"
-it = "GitHub: conversun"
-es-ES = "GitHub: conversun"
-ru = "GitHub: conversun"
-pl = "GitHub: conversun"
-pt-BR = "GitHub: conversun"

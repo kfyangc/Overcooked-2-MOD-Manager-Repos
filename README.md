@@ -45,12 +45,14 @@ international = "github-public"
 
 合并后的计划使用不带 mod/map 后缀的 ID。计划的 `aliases` 保存旧 `*-mod`、`*-map` ID，已有源引用仍能解析并继续局部覆盖，不保留重复计划；别名与计划 ID 使用同一命名空间，不能冲突。
 
-源、子源和具体仓库均可设置 `network_plan`；优先级为具体仓库、最近源/父源、默认表。地区值既可为字符串计划 ID，也可为对象。例如在一个 `[[repositories]]` 条目内：
+源、子源和具体仓库均可设置 `network_plan`；优先级为具体仓库、最近源/父源、默认表。地区值既可为字符串计划 ID，也可为对象。例如在一个 `[[mods]]` 条目内：
 
 ```toml
 network_plan.mainland = "github-mainland"
 network_plan.international = { id = "github-public", release = { race = false, max_parallelism = 1, download_threads = 4 } }
 ```
+
+API 计划可在 `[request_plans.api]` 中设置 `cache_seconds`，单位为秒；来源计划的局部 `api.cache_seconds` 覆盖按同一层级继承。该值只控制客户端缓存，不修改代理或 CDN 配置。成功响应若提供 `Age` 与有效缓存时长，客户端以计划 TTL 和 CDN 剩余 TTL 中较长的截止时间缓存；分页列表采用所有页面中最早的截止时间。未声明时兼容旧行为，默认 300 秒。当前内置 API 计划显式使用 120 秒。
 
 也可以写 `network_plan.international.release = { race = false, max_parallelism = 1, download_threads = 4 }`，继承当前计划的候选路由并覆盖这三项。原计划已经顺序下载时，可只覆盖 `download_threads`。未写的地区、策略和字段继续继承；显式写 `id` 则从该计划重新开始，不继承父源的局部覆盖。`route` 数组整体替换。代理只能引用受信清单中的 ID，源不能定义全局代理。
 
@@ -81,10 +83,10 @@ max_parallelism = 1
 
 ## 仓库源和导出配置的区别
 
-仓库源是一个供程序在线读取的 TOML 文件，可以包含一个或多个 `[[repositories]]` 条目，也可以通过 `[[repository_sources]]` 条目继续声明其他仓库源。程序读取仓库源后，会保存并刷新其中的仓库源，再读取这些子仓库源中的仓库。
+仓库源是一个供程序在线读取的 TOML 文件，可以包含一个或多个 `[[mods]]` 条目，也可以通过 `[[mod_sources]]` 条目继续声明其他仓库源。程序读取仓库源后，会保存并刷新其中的仓库源，再读取这些子仓库源中的仓库。
 
 ```toml
-[[repositories]]
+[[mods]]
 provider = "github"
 username = "example"
 repository = "my-mod"
@@ -106,7 +108,7 @@ group_i18n.en = "Content Expansion"
 note_i18n.zh-CN = ""
 note_i18n.en = ""
 
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "exact"
 value = "MyMod.dll"
 ```
@@ -116,7 +118,7 @@ value = "MyMod.dll"
 若 MOD 文件直接保存在分支中，使用 `repository_file` 模式。管理器根据平台、用户名、仓库名、分支和相对路径生成 Raw 下载地址：
 
 ```toml
-[[repositories]]
+[[mods]]
 provider = "github"
 username = "gua248"
 repository = "Overcooked2-ManyRecipes"
@@ -150,30 +152,30 @@ GitHub 文件地址按 `https://github.com/{username}/{repository}/raw/refs/head
 
 ### 在仓库源中声明其他仓库源
 
-仓库源文件可以使用 `[[repository_sources]]` 声明子仓库源。子仓库源会在父仓库源刷新成功后自动加入仓库管理，并继续递归刷新：
+仓库源文件可以使用 `[[mod_sources]]` 声明子仓库源。子仓库源会在父仓库源刷新成功后自动加入仓库管理，并继续递归刷新：
 
 ```toml
-[[repository_sources]]
+[[mod_sources]]
 id = "azhe-hostutilities"
 url = "mods/mods-azhe-hostutilities.toml"
 builtin = true
 
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "阿哲 - 街机MOD - 小红书 @Azhe是阿哲 - ID:5566308341"
 zh-TW = "阿哲 - 街機MOD - 小红书 @Azhe是阿哲 - ID:5566308341"
 en = "Azhe - HostUtilities MOD - RedNote @Azhe是阿哲 - ID:5566308341"
 ko = "Azhe - 아케이드 MOD - RedNote @Azhe是阿哲 - ID:5566308341"
 ja = "Azhe - アーケード MOD - RedNote @Azhe是阿哲 - ID:5566308341"
 
-[[repository_sources]]
+[[mod_sources]]
 id = "gua"
 url = "https://gitee.com/example/mod-releases/raw/main/repositories-gua.toml"
 
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "G_U_A"
 ```
 
-示例中的 `example` 是占位符，请替换为实际的仓库所有者。多语言表属于紧邻它之前的那个 `[[repository_sources]]`；声明下一个源时，需要重新写 `[[repository_sources]]`。
+示例中的 `example` 是占位符，请替换为实际的仓库所有者。多语言表属于紧邻它之前的那个 `[[mod_sources]]`；声明下一个源时，需要重新写 `[[mod_sources]]`。
 
 ### 仓库源字段
 
@@ -235,7 +237,7 @@ username = "gua248"
 repository = "Overcooked2-ManyRecipes"
 ```
 
-管理器按平台自动拼接项目主页：GitHub 使用 `https://github.com/{username}/{repository}`，Gitee 使用 `https://gitee.com/{username}/{repository}`。Release 模式据此请求对应 API；打开发布页时在主页后添加 `/releases`。不要在 `username`、`repository` 中填写完整地址、`/raw` 或 `/releases` 路径，也不要在 `[[repositories]]` 中添加 `url`。
+管理器按平台自动拼接项目主页：GitHub 使用 `https://github.com/{username}/{repository}`，Gitee 使用 `https://gitee.com/{username}/{repository}`。Release 模式据此请求对应 API；打开发布页时在主页后添加 `/releases`。不要在 `username`、`repository` 中填写完整地址、`/raw` 或 `/releases` 路径，也不要在 `[[mods]]` 中添加 `url`。
 
 若文件位于分支中，设置 `download_mode = "repository_file"`，并提供 `branch` 和 `file_path`。文件模式只支持具体文件路径，不支持通配符或正则；GitHub Raw 代理从管理器的全局 Raw 代理列表读取。仓库源与代理来源的 `url` 指向文档地址，仍按前述直链和相对路径规则填写。
 
@@ -250,11 +252,11 @@ repository = "Overcooked2-ManyRecipes"
 然后用资产规则匹配它。规则可以有多个，多个规则之间是“满足任意一个即可”。
 
 ```toml
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "exact"
 value = "MyMod.dll"
 
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "exact"
 value = "MyMod.zip"
 ```
@@ -266,7 +268,7 @@ value = "MyMod.zip"
 适合文件名固定的资产，匹配时不区分大小写：
 
 ```toml
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "exact"
 value = "HostUtilities.zip"
 ```
@@ -276,7 +278,7 @@ value = "HostUtilities.zip"
 支持 `*` 和 `?`，也不区分大小写：
 
 ```toml
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "glob"
 value = "HostUtilities_*.zip"
 ```
@@ -286,7 +288,7 @@ value = "HostUtilities_*.zip"
 使用 Rust 正则表达式语法。需要匹配整个文件名时，建议加上 `^` 和 `$`：
 
 ```toml
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "regex"
 value = '^BepInEx\.ConfigurationManager_BepInEx5_v\d+\.\d+\.zip$'
 ```
@@ -329,7 +331,7 @@ local_original_filename = "MyMod.dll"
 
 如果插件没有 BepInEx GUID，保留 `plugin_guid = ""`，并至少填写 DLL 的产品名称或原始文件名。`plugin_guid` 负责识别本地插件，`asset_rules` 负责选择 Release 下载文件；仓库文件模式用 `file_path` 指定文件，不能用识别字段替代文件路径。
 
-如果同一个 MOD 包还包含其他带有 BepInEx GUID 的 DLL，可以在对应的 `[[repositories]]` 中声明：
+如果同一个 MOD 包还包含其他带有 BepInEx GUID 的 DLL，可以在对应的 `[[mods]]` 中声明：
 
 ```toml
 plugin_guid = "com.example.my-mod"
@@ -342,7 +344,7 @@ bundled_plugin_guids = ["com.example.my-mod.helper", "com.example.my-mod.debug-l
 
 ### 6. 按当前 MOD 下载渠道展示仓库
 
-每个 `[[repositories]]` 都可以填写 `region`，用法与 `[[repository_sources]]` 相同：
+每个 `[[mods]]` 都可以填写 `region`，用法与 `[[mod_sources]]` 相同：
 
 | 配置 | 展示渠道 |
 | --- | --- |
@@ -354,7 +356,7 @@ bundled_plugin_guids = ["com.example.my-mod.helper", "com.example.my-mod.debug-l
 
 此字段控制仓库卡片展示、刷新、仓库统计、在线更新绑定和配置导出；不符合当前渠道的仓库不会参与这些操作，也不会删除已经安装的本地 MOD。修改仓库时，可以在二级菜单的“适用地区”中选择“中国大陆地区”“国际地区”或“全部地区”，新建仓库默认选择“全部地区”。
 
-同名、同一 `provider` / `username` / `repository` 的仓库可以使用不同 `region` 分别声明，导入时不会因名称相同而互相覆盖。仓库字段写在所属 `[[repositories]]` 下，并放在 `name_i18n`、`group_i18n` 等子表之前。
+同名、同一 `provider` / `username` / `repository` 的仓库可以使用不同 `region` 分别声明，导入时不会因名称相同而互相覆盖。仓库字段写在所属 `[[mods]]` 下，并放在 `name_i18n`、`group_i18n` 等子表之前。
 
 ### 7. 区分版本和限制 Release 数量
 
@@ -369,14 +371,14 @@ max_release_count = 10
 
 填写正则后，本地版本必须匹配它，并且 GUID、产品名称、原始文件名三项中至少有一项匹配，才能绑定此仓库。正则为空或省略时，不额外限制版本格式。单引号可以避免反斜杠转义；不要仅通过版本位数猜测稳定版或测试版，应按自己实际的版本命名规则填写。
 
-`max_release_count` 是当前仓库的配置，默认 10，可填写 1 到 100。每个 `[[repositories]]` 可以设置不同的数量，不会改变其他仓库的设置。
+`max_release_count` 是当前仓库的配置，默认 10，可填写 1 到 100。每个 `[[mods]]` 可以设置不同的数量，不会改变其他仓库的设置。
 
 ## 仓库源完整示例
 
 下面的示例展示了分组、多语言名称、多语言简介、Markdown 简介和正则资产规则：
 
 ```toml
-[[repositories]]
+[[mods]]
 provider = "github"
 username = "BepInEx"
 repository = "BepInEx.ConfigurationManager"
@@ -411,11 +413,11 @@ note_i18n.ko = """
 이 모드는 《HostUtilities》와 같은 MOD에서 생성한 설정을 관리하는 데 사용됩니다. 기본 단축키는 F1이지만, 《HostUtilities》에 의해 자동으로 P로 변경될 수 있습니다.
 """
 
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "regex"
 value = '^BepInEx\.ConfigurationManager_BepInEx5_v\d+\.\d+\.zip$'
 
-[[repositories]]
+[[mods]]
 provider = "gitee"
 username = "ch3ngyz"
 repository = "Overcooked-2-HostUtilities-Stable-Releases"
@@ -454,12 +456,12 @@ note_i18n.ko = """
 다운로드 속도가 느리거나 실패하면 GitHub 채널을 이용할 수도 있습니다.
 """
 
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "exact"
 value = "HostUtilities.zip"
 ```
 
-可以参考 [仓库源入口](examples/mods-example.toml)和[街机 MOD 官方配置](mods/mods-azhe-hostutilities.toml)。`[[repositories]]` 不需要手动填写 `id` 或 `source_id`，管理器会维护仓库标识和来源绑定；也可以直接复制软件导出的仓库条目，已有的 `source_id` 会被当前源的 ID 替换。
+可以参考 [仓库源入口](examples/mods-example.toml)和[街机 MOD 官方配置](mods/mods-azhe-hostutilities.toml)。`[[mods]]` 不需要手动填写 `id` 或 `source_id`，管理器会维护仓库标识和来源绑定；也可以直接复制软件导出的仓库条目，已有的 `source_id` 会被当前源的 ID 替换。
 
 ## 多语言名称、分组和简介
 
@@ -584,8 +586,8 @@ Mermaid 也可用于 README 和 Release 日志中的流程图、时序图、饼�
 | `asset_rules` | Release 模式必填 | 一个或多个 Release 资产规则，至少一条。多个规则满足任意一条即可。 |
 | `install_target` | 是 | 游戏目录下的相对安装目录；空字符串表示按压缩包内部结构安装。 |
 | `note_i18n` | 是 | 多语言 Markdown 简介表，必须存在；`note_i18n.zh-CN` 可为空字符串。 |
-| `relations` | 否 | 与其它插件的[依赖、冲突和兼容关系](#声明依赖冲突和兼容)。 |
-| `release_relations` | 否 | [按 Release 版本覆盖](#按-release-版本覆盖) `relations`。 |
+| `relations.default.rules` | 否 | 逐条声明[依赖、冲突和兼容关系](#声明依赖冲突和兼容)。 |
+| `relations.by_version` | 否 | [按当前 MOD 版本覆盖](#按-release-版本覆盖)，每条规则独立写在该组的 `.rules` 下。 |
 | `plugin_guid` | 声明随包插件时必填 | 主插件的 BepInPlugin GUID。未声明随包插件且 GUID 未知时，可以使用产品名称或原始文件名识别。 |
 | `bundled_plugin_guids` | 否 | 随包插件的 BepInPlugin GUID 字符串数组；仅用于归组，不改变安装清单归属，缺省为空。 |
 | `local_product_name` | 否 | DLL 的 ProductName，用于本地绑定。 |
@@ -596,7 +598,7 @@ Mermaid 也可用于 README 和 Release 日志中的流程图、时序图、饼�
 | `network_plan` | 否 | 按地区引用请求计划，也可局部覆盖其 `api`、`release`、`raw` 子项；省略时按 provider、type、地区选择默认计划。 |
 | `enabled` | 是 | `true` 显示并刷新，`false` 暂停该仓库。 |
 
-仓库源中的每个 `[[repositories]]` 都可以直接来自软件的导出配置。导出内容里的 `source_id` 只代表导出时的本地来源，发布仓库源时不需要手动修改；管理器下载仓库源后会忽略这些旧值，并统一写入当前仓库源配置的唯一 ID。
+仓库源中的每个 `[[mods]]` 都可以直接来自软件的导出配置。导出内容里的 `source_id` 只代表导出时的本地来源，发布仓库源时不需要手动修改；管理器下载仓库源后会忽略这些旧值，并统一写入当前仓库源配置的唯一 ID。
 
 ## MOD 换仓与地区切换
 
@@ -604,7 +606,7 @@ Mermaid 也可用于 README 和 Release 日志中的流程图、时序图、饼�
 
 更新新条目的仓库坐标，保留原插件的主 GUID，并填写实际 DLL 的识别信息。填写了 `version_regex` 时，已装 DLL 或旧清单所记录的 DLL 版本须匹配。旧发布线从配置移除、当前地区只有一个满足条件的新仓时，管理器可在更新或重装确认后接管旧安装清单。只有旧的单 DLL 清单时，可用清单里的文件名与 `local_original_filename` 核对身份。
 
-官方源可在新仓的 `[[repositories]]` 条目中用 `replaces` 明确声明旧坐标。以「跳过启动片头」从 Gitee 迁到 GitHub 为例。
+官方源可在新仓的 `[[mods]]` 条目中用 `replaces` 明确声明旧坐标。以「跳过启动片头」从 Gitee 迁到 GitHub 为例。
 
 ```toml
 provider = "github"
@@ -619,7 +621,7 @@ replaces = [{ provider = "gitee", username = "ch3ngyz", repository = "Overcooked
 
 ### 按地区配置同一个 MOD 的仓库
 
-和街机 MOD 一样，为每个地区写一条普通的 `[[repositories]]`。两条记录使用同一个主插件 GUID、发布渠道和安装目录，各自填写实际的仓库坐标和资产匹配规则。DIYLevel Web 前置的两条记录都使用 `plugin_guid = "oc2.oc2diylevelruntimewloader"`，对应的主 DLL 是 `Loader.dll`。[完整 TOML 示例](mods/mods-guojia99.toml)
+和街机 MOD 一样，为每个地区写一条普通的 `[[mods]]`。两条记录使用同一个主插件 GUID、发布渠道和安装目录，各自填写实际的仓库坐标和资产匹配规则。DIYLevel Web 前置的两条记录都使用 `plugin_guid = "oc2.oc2diylevelruntimewloader"`，对应的主 DLL 是 `Loader.dll`。[完整 TOML 示例](mods/mods-guojia99.toml)
 
 | `region` | `provider` | `username` | `repository` |
 | --- | --- | --- | --- |
@@ -628,11 +630,11 @@ replaces = [{ provider = "gitee", username = "ch3ngyz", repository = "Overcooked
 
 管理器按设置中的地区显示对应记录。同一个 MOD 可以由不同的账号在不同平台发布。包含地区续接适配的构建会在同一官方源中，按主插件 GUID、Release 渠道和安装目录配对两区各自唯一的可用条目。旧清单保存的平台、账号和仓库名用于核对原安装来自哪条发布线。已安装的用户切换地区后，可在目标仓库选择同版本并确认换仓。目标包通过校验且与本地清单、实际安装文件一致时，管理器只更新清单归属，保留文件和启停状态。这项改动晚于公开版 2.5.8。
 
-Gitee 条目使用 `[repositories.release_asset_digests."<tag>"]` 记录 Release 附件的 SHA-256。键为 API 返回的附件全名。分卷包需要为每一卷分别填写摘要，包括最终的 `.zip`。管理器按构建内置的官方 WLoader 配置核对这些摘要。[分卷摘要示例](mods/mods-guojia99.toml#L1250)
+Gitee 条目使用 `[mods.release_asset_digests."<tag>"]` 记录 Release 附件的 SHA-256。键为 API 返回的附件全名。分卷包需要为每一卷分别填写摘要，包括最终的 `.zip`。管理器按构建内置的官方 WLoader 配置核对这些摘要。[分卷摘要示例](mods/mods-guojia99.toml#L1250)
 
 ## 声明依赖、冲突和兼容
 
-先区分冲突目标：**插件用 BepInPlugin GUID**，只限制某个目录就加 `location`；**普通文件用 `filename` 和 `filepath`**，例如某个旧 `common` 资源。普通文件冲突目前只支持地图，不写进 MOD 的 `relations`。
+先区分关系目标：**插件用 BepInPlugin GUID**；**地图用数据源明确声明的 `mapid`**；**普通文件用 `filename`**。地图 ID 是由源维护者分配的稳定字符串，不从作者、地图名、`uid`、`base_uid` 或仓库身份推导。未声明 `mapid` 的地图仍可展示和安装，但不能满足地图关系。匹配保留原拼写并忽略 ASCII 大小写。请把本图的 `mapid` 写在 `[[maps]]`、`[map_sources.map]` 或 Release 声明块的顶层，在所有子表之前。同一张地图换版本或增加镜像时保持 ID 不变。规则里的 `mapid` 则填写目标地图已公布的 ID。下文 `example.maps.*` 仅用于演示。
 
 | 场景 | 写法 | 判定 |
 | --- | --- | --- |
@@ -640,47 +642,47 @@ Gitee 条目使用 `[repositories.release_asset_digests."<tag>"]` 记录 Release
 | 某插件只是可选增强 | `requires` + `optional = true` | 不强制安装；缺失、停用或版本不符都不会因此阻断。 |
 | 禁止某插件或某段版本共存 | `conflicts` | 已启用目标满足版本、发布线和目录条件时才冲突；不写版本就是不限版本。 |
 | 可以不装，但安装并启用后只支持某些版本 | `compatible` | 目标未装或已停用时通过；已启用目标不符合条件时冲突。它不会要求安装该插件。 |
-| 某处有旧资源文件就会出错 | 地图 `file_conflicts`，或地图 Release 的 `[conflicts]` 文件条目 | 按具体路径、文件名和可选 SHA-256 查找，不依赖插件 GUID。 |
+| 某处有旧资源文件就会出错 | 地图 `file_conflicts` | 按旧 `filepath` / `hash` 规则检查普通文件，不依赖插件 GUID。 |
 
-关系放置位置取决于正在编辑哪种文件。以下路径中的 `[[…]]` 是 TOML 表数组；也可在对应条目内用 `relations = [{ kind = "…", guid = "…" }]` 等内联数组。两种写法选一种，不要重复声明同一字段。
+MOD 和地图都使用 `relations`。默认规则逐条写在 `default.rules` 数组表中。按当前 MOD 或地图包版本覆盖时，每组 `by_version` 先写 `version`，再逐条写该组的 `.rules`。`>=1.0,<=2.0` 包含两个端点。命中覆盖后整组替换默认关系。
 
-| 文件 | 默认插件关系 | 默认普通文件冲突 | 逐版本覆盖 |
+| 声明位置 | 默认规则 | 版本覆盖组 | 组内规则 |
 | --- | --- | --- | --- |
-| MOD 子源中的 `[[repositories]]` | `[[repositories.relations]]` | 不支持 | `[[repositories.release_relations]]` |
-| 地图子源中的 `[[maps]]`（`document`） | `[[maps.relations]]` | `[[maps.file_conflicts]]` | `[[maps.release_relations]]` |
-| 地图索引中的 `[map_sources.map]`（`repository`） | `[[map_sources.map.relations]]` | `[[map_sources.map.file_conflicts]]` | `[[map_sources.map.release_relations]]` |
-| 地图 Release 正文（`release-tags`） | `<!-- oc2-map … -->` 块内的 `[requires]`、`[conflicts]`、`[compatible]` | 同一个 `[conflicts]` 表里的文件名条目 | 块内的 `[[release_relations]]` |
+| MOD 子源 `[[mods]]` | `[[mods.relations.default.rules]]` | `[[mods.relations.by_version]]` | `[[mods.relations.by_version.rules]]` |
+| 地图子源 `[[maps]]` | `[[maps.relations.default.rules]]` | `[[maps.relations.by_version]]` | `[[maps.relations.by_version.rules]]` |
+| 内联地图 `[map_sources.map]` | `[[map_sources.map.relations.default.rules]]` | `[[map_sources.map.relations.by_version]]` | `[[map_sources.map.relations.by_version.rules]]` |
+| 地图 Release 的 `<!-- oc2-map … -->` 块 | `[[relations.default.rules]]` | `[[relations.by_version]]` | `[[relations.by_version.rules]]` |
 
 ### 插件关系示例
 
-以下片段放在已有 `[[repositories]]` 条目的字段之后；地图源改用上表的关系表名即可。先写完 `install_target`、`asset_rules`、`level_set_name` 等所属条目的字段，再写关系子表；子表后面的键不会自动回到父表。
+以下片段放在已有 `[[mods]]` 条目的字段之后；地图源改用上表的关系表名即可。先写完 `install_target`、`asset_rules`、`level_set_name` 等所属条目的字段，再写关系子表；子表后面的键不会自动回到父表。
 
 ```toml
 # 必须启用此插件；不限制版本。
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.example.core"
 
 # 必须启用指定版本范围内的插件。
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.bepis.bepinex.configurationmanager"
 version = ">=19.0,<21.0"
 
 # 可选增强；不装也能用。
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.example.overlay"
 version = ">=1.0"
 optional = true
 
-# 插件目录内任何版本都不能共存，默认包含 BepInEx/plugins 的子目录。
-[[repositories.relations]]
+# 禁止与该插件的任意版本共存。
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "com.example.replacement"
 
-# 仅当该 GUID 的 DLL 位于 Legacy 或其子目录，并且是低于 2.0 的正式版时冲突。
-[[repositories.relations]]
+# 仅当该 GUID 的 DLL 直接位于 Legacy 目录中，并且是低于 2.0 的正式版时冲突。
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "com.example.legacyloader"
 location = "BepInEx/plugins/Legacy"
@@ -688,13 +690,13 @@ version = "<2.0"
 prerelease = false
 
 # 不要求安装此插件；已启用时只允许这个范围，排除有问题的 2.4.1。
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "compatible"
 guid = "com.example.integration"
 version = ">=2.0,<3.0,!=2.4.1"
 
 # 不要求安装此插件；已启用时只允许正式版，不限版本号。
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "compatible"
 guid = "com.example.widget"
 prerelease = false
@@ -702,14 +704,14 @@ prerelease = false
 
 | 字段 | 规则 |
 | --- | --- |
-| `guid` | 必填。填 BepInPlugin GUID，不填 DLL 文件名、仓库名或显示名；忽略大小写。 |
+| `guid` | 插件目标填写 BepInPlugin GUID，忽略大小写。与 `mapid`、`filename` 三选一。 |
 | `kind` | 建议明确写 `requires`、`conflicts` 或 `compatible`；源 TOML 省略时按 `requires` 处理。 |
 | `version` | 省略、`""` 或 `"*"` 表示不限版本。可用 `>=`、`>`、`<=`、`<`、`==`（`=` 同义）、`!=`；逗号隔开的条件必须同时满足。恰好某版用 `"==1.8.7"`，不要写裸版本 `"1.8.7"`、`~=` 或 `1.x`。 |
 | `optional` | 只给 `requires` 使用；省略或 `false` 是必需依赖。 |
 | `prerelease` | 用于 `conflicts` 或 `compatible`；省略时正式版和测试版都纳入版本判断，`true` 匹配测试版，`false` 匹配正式版。`conflicts` 把匹配的版本列为禁止项；`compatible` 把匹配的版本列为允许项。要表达「允许两条发布线」，就省略它。 |
-| `location` | 只用于 GUID 的 `conflicts`。填相对游戏根目录的**目录**，检查该目录及其子目录；省略时是 `BepInEx/plugins`。不要填 DLL 路径、绝对路径、`..` 或通配符。 |
+| `location` | GUID 冲突可指定相对游戏根目录的**目录**，只匹配 DLL 的直接父目录。不要填 DLL 路径、绝对路径、`..` 或通配符。 |
 
-版本号可带 `v`；`1.9.8.1` 按 `1.9.8-beta.1` 比较。`requires` 通过版本区间限制版本，不写 `prerelease`。例如平台标记为预发布的 `v0.11.0` 仍满足 `>=0.11.0`，但 `v0.11.0-beta.1` 不满足；草稿不会作为安装来源。关系数组不是单表，不能写 `relations.guid = "…"`。
+版本号可带 `v`；`1.9.8.1` 按 `1.9.8-beta.1` 比较。`requires` 通过版本区间限制版本，不写 `prerelease`。例如平台标记为预发布的 `v0.11.0` 仍满足 `>=0.11.0`，但 `v0.11.0-beta.1` 不满足；草稿不会作为安装来源。每条规则都要单独写一个数组表头。
 
 同一 GUID 的多条 `compatible` 规则不是「任选其一」，已启用的目标必须同时满足。要允许一个区间但排除个别版本，把 `!=` 写在同一条规则里。信息不足时可能显示「未确认」，不等于已经通过或确定冲突。
 
@@ -718,25 +720,18 @@ prerelease = false
 此功能**仅支持地图**。假设地图不能与旧的 `BepInEx/plugins/Legacy/common-old` 共存。地图子源 `[[maps]]` 中可以写：
 
 ```toml
-[[maps.file_conflicts]]
+[[maps.relations.default.file_conflicts]]
 filename = "common-old"
 filepath = "BepInEx/plugins/Legacy/common-old"
 
-[[maps.file_conflicts]]
+[[maps.relations.default.file_conflicts]]
 filename = "old-layout.json"
 filepath = "BepInEx/plugins/Legacy/old-layout.json"
 # 这是演示摘要；使用前请替换成实际冲突文件的 SHA-256。
 hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 ```
 
-如果地图是索引中 `[map_sources.map]` 的内联条目，将表头改成 `[[map_sources.map.file_conflicts]]`。如果元数据写在地图 Release 正文中，在 `<!-- oc2-map … -->` 块的 `[conflicts]` 表下加对应条目；已有此表就加键，不要重复写表头：
-
-```toml
-[conflicts]
-"common-old" = { filepath = "BepInEx/plugins/Legacy/common-old" }
-# 这是演示摘要；使用前请替换成实际冲突文件的 SHA-256。
-"old-layout.json" = { filepath = "BepInEx/plugins/Legacy/old-layout.json", hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" }
-```
+索引内联地图用 `[[map_sources.map.relations.default.file_conflicts]]`，Release 正文用 `[[relations.default.file_conflicts]]`。每个旧路径独占一张数组表。新版按文件名声明的依赖或冲突用 `.rules` 中的 `filename` 和可选 `location`、`hash`。文件名规则只在指定目录本层匹配，省略目录时检查 `BepInEx/plugins` 本层。若指定摘要，文件名和摘要必须同时匹配。
 
 `filename` 是单个文件名；`filepath` 必填，是相对游戏根目录的完整文件路径（包含文件名）。只检查 `BepInEx/plugins` 下的普通文件，不接受目录、地图目录内的文件、`.dll` 或 `.dll.disabled`。DLL 冲突用前面的 `guid` 和 `location`，不要把 `filepath` 和 `location` 写进同一条规则。
 
@@ -747,73 +742,92 @@ hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 ### 按 Release 版本覆盖
 
-同一个 MOD 或地图的新版可能需要不同版本的前置。外层 `version` 匹配**正在安装或检查的 MOD/地图版本**；内层关系的 `version` 匹配**目标插件的版本**。对于 `release-tags` 地图，外层匹配 ZIP 对应的地图版本（如 `2.1.0`），不是仓库的 Release tag（如 `example-dinner`）。
+外层 `version` 匹配正在安装或检查的 MOD 版本或地图包版本。内层规则的 `version` 匹配目标插件或地图的版本。对 `release-tags` 地图，使用 ZIP 对应的 `mapset_version`，例如 `2.1.0`。Release tag 如 `example-dinner` 只用来定位 Release。
 
 ```toml
-[[repositories.release_relations]]
+[[mods.relations.by_version]]
 version = ">=1.8.0,<2.0.0"
-relations = [
-  { kind = "requires", guid = "com.bepis.bepinex.configurationmanager", version = ">=19.0" },
-  { kind = "compatible", guid = "com.example.integration", version = ">=2.0,<3.0" },
-]
+
+[[mods.relations.by_version.rules]]
+kind = "requires"
+guid = "com.bepis.bepinex.configurationmanager"
+version = ">=19.0"
+
+[[mods.relations.by_version.rules]]
+kind = "compatible"
+guid = "com.example.integration"
+version = ">=2.0,<3.0"
 ```
 
-地图源的覆盖还可以替换普通文件冲突。在 `[map_sources.map]` 内联的地图中，将以下表头换成 `[[map_sources.map.release_relations]]`：
+地图子源的覆盖也可以替换普通文件冲突。内联地图将每个表头的 `maps.` 换成 `map_sources.map.`。
 
 ```toml
-[[maps.release_relations]]
+[[maps.relations.by_version]]
 version = ">=2.0,<3.0"
-relations = [
-  { kind = "requires", guid = "dev.gua.overcooked.diylevel", version = ">=0.11.1" },
-  { kind = "conflicts", guid = "com.example.legacyloader", location = "BepInEx/plugins/Legacy" },
-]
-file_conflicts = [
-  { filename = "common-old", filepath = "BepInEx/plugins/Legacy/common-old" },
-]
+
+[[maps.relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.11.1"
+
+[[maps.relations.by_version.rules]]
+kind = "conflicts"
+guid = "com.example.legacyloader"
+location = "BepInEx/plugins/Legacy"
+
+[[maps.relations.by_version.file_conflicts]]
+filename = "common-old"
+filepath = "BepInEx/plugins/Legacy/common-old"
 ```
 
 写明确的区间，例如 `">=2.0,<3.0"`；没有命中时用默认关系。多个命中时取**下限最高**的区间，下限相同取先出现的。命中的表**整体替换**默认关系，地图的默认 `file_conflicts` 也一并被替换。新版仍要沿用的依赖、冲突和文件规则，必须在覆盖表里重写。
 
 ### 地图 Release 正文完整示例
 
-`release-tags` 模式把下面的隐藏块放在对应地图的 Release 正文里，只复制 `<!-- oc2-map` 到 `-->`，不要复制外层代码围栏。GUID 的值可以直接写版本区间，也可写含选项的表；普通文件只能写进 `conflicts`。顶层身份和资产字段放在关系表前。
+`release-tags` 模式把下面的隐藏块放在对应地图的 Release 正文里，只复制 `<!-- oc2-map` 到 `-->`。当前地图 `example.maps.dinner` 引用[另一张示例地图](examples/maps-document.toml)。顶层字段放在关系表前，`asset_versions` 从旧到新，末项最新。
 
 ```markdown
 <!-- oc2-map
 level_set_name = "ExampleDinner"
 author = "ExampleAuthor"
-asset = "${tag}_v${version}.zip"
+mapid = "example.maps.dinner"
+asset_versions = [
+  { mapset_version = "1.0.0", info_version = "1.0.0" },
+  { mapset_version = "2.0.0", info_version = "2.0.0" },
+]
 
-[requires]
-"dev.gua.overcooked.diylevel" = ">=0.11.1"
-"com.example.overlay" = { version = ">=1.0", optional = true }
+[[relations.default.rules]]
+kind = "requires"
+mapid = "example.maps.breakfast"
+version = ">=1.0"
 
-[compatible]
-"com.example.integration" = ">=2.0,<3.0"
+[[relations.default.rules]]
+kind = "conflicts"
+filename = "old-layout.json"
+location = "BepInEx/plugins/Legacy"
 
-[conflicts]
-"com.example.replacement" = "*"
-"com.example.legacyloader" = { version = "<2.0", location = "BepInEx/plugins/Legacy" }
-"common-old" = { filepath = "BepInEx/plugins/Legacy/common-old" }
-
-[[release_relations]]
+[[relations.by_version]]
 version = ">=2.0,<3.0"
-requires = { "dev.gua.overcooked.diylevel" = ">=0.11.1", "oc2.oc2diylevelruntimewloader" = ">=4.2.0" }
-compatible = { "com.example.integration" = ">=3.0,<4.0" }
-conflicts = { "common-old" = { filepath = "BepInEx/plugins/Legacy/common-old" } }
+
+[[relations.by_version.rules]]
+kind = "requires"
+guid = "dev.gua.overcooked.diylevel"
+version = ">=0.11.1"
 -->
 ```
 
-这个例子中，2.x 使用覆盖表的整套规则，不再沿用默认的可选增强或两个 GUID 冲突。Release 正文中的覆盖表要写明确区间且至少有一条关系或文件冲突，空表不会清除默认关系。要为同一个 GUID 写多条不同条件，源 TOML 可使用多条 `relations` 表；在 Release 正文的逐版本覆盖内也可用 `relations = [{ kind = "conflicts", guid = "com.example.legacyloader", location = "BepInEx/plugins/Legacy" }]`。同一张 TOML 表不能重复写同一个键。
+本例的 2.x 只要求 DIYLevel，默认的地图依赖和文件冲突均不继承。每组覆盖写明确区间并至少包含一条规则或文件冲突。
+
+用 `oc2-info` 生成时，把本图 `--mapid` 放在所有关系之前。每条关系以 `--requires`、`--compatible` 或 `--conflicts` 开始，后接 `--guid`、`--mapid` 或 `--filename`。`--relations-for` 开始一组针对当前地图包版本的完整覆盖，`--version` 限定目标插件或地图版本。`OC2_MAP_RELATIONS` 接受默认规则 JSON 数组。见[参数示例](docs/map-sources.md#34-依赖声明)。
 
 ### 正式版与测试版互斥
 
-同一 GUID 由正式版和测试版两个仓库条目发布时，用 `prerelease` 表达两条发布线互斥，不要用版本区间代替。平台可把同号 tag 标记为预发布，单靠版本号分不出发布线。下面两段分别加在各自的 `[[repositories]]` 条目下，不要放在同一个条目里。
+同一 GUID 由正式版和测试版两个仓库条目发布时，用 `prerelease` 表达两条发布线互斥，不要用版本区间代替。平台可把同号 tag 标记为预发布，单靠版本号分不出发布线。下面两段分别加在各自的 `[[mods]]` 条目下，不要放在同一个条目里。
 
 正式版条目排斥测试版：
 
 ```toml
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "com.ch3ngyz.plugin.HostUtilities"
 prerelease = true
@@ -822,7 +836,7 @@ prerelease = true
 测试版条目排斥正式版：
 
 ```toml
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "com.ch3ngyz.plugin.HostUtilities"
 prerelease = false
@@ -852,7 +866,7 @@ Gitee 直接使用独立的原生 WebView 窗口处理站点验证。用户在�
 | Cloudflare | `https://oc2gh.ch3ng.top/CH3NGYZ/Overcooked-2-MOD-Manager-Repos/archive/refs/heads/main.zip` |
 | EdgeOne | `https://oc2gh.5882778.xyz/CH3NGYZ/Overcooked-2-MOD-Manager-Repos/archive/refs/heads/main.zip` |
 
-ZIP 中的统一仓库顶层目录会规范化为包根目录。包根必须提供四份官方入口，并应包含它们引用的全部相对文件：`mods.toml` 可通过 `[[repository_sources]]` 引用 `mods/` 等子文档，`maps.toml` 通过 `[[map_sources]]` 声明地图源，`proxies.toml` 引用各职责代理子清单，`network-plans.toml` 声明地区默认和请求计划。路径继续使用前述源文档解析规则；`./`、`../` 相对当前文档解析，不能逃出包根目录。ZIP 中的路径逃逸、重复文件、链接、超限内容或损坏数据会被拒绝，包内文件不解压到用户目录。
+ZIP 中的统一仓库顶层目录会规范化为包根目录。包根必须提供四份官方入口，并应包含它们引用的全部相对文件：`mods.toml` 可通过 `[[mod_sources]]` 引用 `mods/` 等子文档，`maps.toml` 通过 `[[map_sources]]` 声明地图源，`proxies.toml` 引用各职责代理子清单，`network-plans.toml` 声明地区默认和请求计划。路径继续使用前述源文档解析规则；`./`、`../` 相对当前文档解析，不能逃出包根目录。ZIP 中的路径逃逸、重复文件、链接、超限内容或损坏数据会被拒绝，包内文件不解压到用户目录。
 
 源码包获取、解码、四份根文件存在性或官方 MOD 根与完整网络闭包校验失败时，管理器尝试下一个来源，最终才回退到内置。通过这些检查后，包、MOD 根和网络配置一起发布；地图根与其他业务子文档随后在对应节点解析，缺失或内容错误只让该节点读取失败，不能单独请求官方 Raw 或从内置文件补齐成混合快照。内置也通过同一逻辑文件集合读取；启动下载前仍保留随应用提供的安全网络默认值，但不提前展开内置业务源树。普通自定义绝对 HTTP 仓库源保留原有读取方式，不能向进程注册全局代理或要求执行脚本。
 
@@ -879,7 +893,7 @@ Cloudflare、EdgeOne 与其他官方来源使用同一源码包格式。官方�
 5. 填写仓库源昵称和 TOML 文件地址。
    新建仓库源时还要填写“仓库唯一 ID”。它只能包含字母、数字、点、短横线和下划线，且首字符必须是字母或数字，例如 `my-source-id`。
 6. 点击“保存仓库源”。只有保存后，管理器才会请求仓库源文件。
-7. 文件解析成功后，文件中的仓库会出现在对应的仓库源和分组中；文件中的 `[[repository_sources]]` 也会被加入并自动刷新其下级仓库源和 Release。
+7. 文件解析成功后，文件中的仓库会出现在对应的仓库源和分组中；文件中的 `[[mod_sources]]` 也会被加入并自动刷新其下级仓库源和 Release。
 
 从软件导出仓库配置并粘贴到仓库源文件时，可以保留导出的 `source_id`，管理器会在下载时自动忽略它，并把所有仓库绑定到“仓库唯一 ID”对应的仓库源。这样同一份导出内容可以复制到不同仓库源，而不会继承旧的来源 ID。
 
@@ -899,13 +913,13 @@ Cloudflare、EdgeOne 与其他官方来源使用同一源码包格式。官方�
 
 - 索引文件是 `maps.toml`，整个文件只放 `[[map_sources]]` 源声明；`mode` 决定这个源怎么取条目：
   - `mode = "repository"`：一个仓库一张图，条目内联在 `[map_sources.map]`，字段与老的 `[[maps]]` 完全一致，离线可用；
-  - `mode = "release-tags"`：一个 Release = 一张地图，地图元数据写在该 Release note 的隐藏 `<!-- oc2-map -->` 块里（身份、12 语 `name_i18n` / `note_i18n`、`asset` 模板、`latest_mapset_version`（旧名 `latest_version` 仍认）与 `latest_info_version`、逐关中英文名 `level_names`、`requires`/`compatible`/`conflicts`）；管理器按页（默认 50 条）读完整个仓库的 Release，整份组合成一个地图源；
+  - `mode = "release-tags"` 为每张地图保留一个 Release，在隐藏 `<!-- oc2-map -->` 块里写身份、可选的 `mapid`、多语名称与简介、`asset` 模板、`asset_versions`、逐关名称 `level_names` 和 `relations`。`asset_versions` 从旧到新排列，末项最新。
   - `mode = "document"`（缺省，老形态）：`url` 指向一份 `[[maps]]` 子源文档；子源 `url` 既可以是相对路径、内置资源名，也可以是 **Release 资产地址**（第三方源把自己的 `map-sources.toml` 发布在 Release 里时用这种写法：先向 API 取 size/sha256，再竞速下载并校验）；
 - 绑定身份是 `author` + `level_set_name`（与 ZIP 里 `info` 的值一致，忽略大小写）；
 - 卡片说明取元数据块里的 `note_i18n`（按界面语言选，缺失退回单语言 `note`，两者都没有才显示「此地图暂无说明」；`repository` / `document` 形态的条目走同一套回退）；块外面的正文是这个版本的更新日志，显示在版本详情的「提交日志」里；
 - `document` 模式的条目写 `tag` 就只读那个 Release，并把里面的每个资产当成这张图的一个版本（`asset_rules` 的正则负责抽版本号）；同一份文档还可以用 `[bundle]` 统一写仓库坐标；
 - 地图下载页与地图管理页都按 `group_i18n` **折叠分组，语义是作者**（与 MOD 仓库的 `group` 按职责/相似性分类不同）；`author` 是绑定键、`group_i18n` 是展示名，两者可以不同；
-- 地图条目同样支持 `relations` 与 `release_relations`（`[[maps.release_relations]]`，按地图版本覆盖依赖，规则与 MOD 仓库一致）；
+- 地图关系用 `relations.default.rules` 和 `relations.by_version`。`mapid` 在当前地图上显式声明，未声明的地图不能满足关系。
 - 安装后会先回收同名的旧关卡集（进回收站），再写入新版本。
 
 地图可以[按目录限制冲突 GUID](#插件关系示例)，也可[按路径和可选 SHA-256 声明普通文件冲突](#按路径声明普通文件冲突)。[地图源制作说明](docs/map-sources.md) · [Release 正文示例](examples/map-release-note.md)
@@ -936,16 +950,16 @@ ko = "중국 본토의 무료 공익 다운로드 채널입니다. 짧은 시간
 ja = "中国本土の有志による無料ダウンロードチャネルです。短時間に大量のマップをダウンロードすると、簡単にアクセスを禁止される恐れがあります。"
 ```
 
-MOD 的 `[[repository_sources]]` 同样支持这两个字段，例如：
+MOD 的 `[[mod_sources]]` 同样支持这两个字段，例如：
 
 ```toml
-[[repository_sources]]
+[[mod_sources]]
 id = "my-source"
 url = "mods/child.toml"
 region = "global"
-[repository_sources.nickname_i18n]
+[mod_sources.nickname_i18n]
 zh-CN = "示例 MOD 源"
-[repository_sources.note_i18n]
+[mod_sources.note_i18n]
 zh-CN = "仅在需要时下载或更新。"
 ```
 
@@ -956,8 +970,8 @@ zh-CN = "仅在需要时下载或更新。"
 ## 发布前检查清单
 
 - [ ] 文件是 UTF-8 编码的 TOML。
-- [ ] 顶层至少存在一个 `[[repositories]]` 或 `[[repository_sources]]`。
-- [ ] 没有加入 `format`、`schema_version`、`exported_at` 等导出包字段；`[[repository_sources]]` 是仓库源文件允许使用的条目。
+- [ ] 顶层至少存在一个 `[[mods]]` 或 `[[mod_sources]]`。
+- [ ] 没有加入 `format`、`schema_version`、`exported_at` 等导出包字段；`[[mod_sources]]` 是仓库源文件允许使用的条目。
 - [ ] 每个 MOD 仓库使用 `provider`、`username`、`repository`，用户名和仓库名与实际项目一致，且没有 `url` 字段。
 - [ ] Release 模式仓库至少有一条有效的 `asset_rules`；仓库文件模式已填写有效的 `branch` 和 `file_path`。
 - [ ] Release 模式的资产规则能匹配 Release 中真实存在的文件名；仓库文件模式的 `file_path` 指向分支中真实存在的文件。
@@ -965,14 +979,15 @@ zh-CN = "仅在需要时下载或更新。"
 - [ ] 如有 `bundled_plugin_guids`，逐个核对包内 DLL 的实际 GUID，不包含主插件或无 GUID 的依赖 DLL。
 - [ ] 用 tag 模式的地图条目：版本正则写成 `^…$` 整串锚定并带捕获组，同一 tag 内不出现两个相同版本号。
 - [ ] `install_target` 是相对路径，没有绝对路径和 `..`。
-- [ ] `[[repository_sources]]` 的 `id` 不重复，子源没有循环引用。
-- [ ] 每个 `[[repository_sources]]` 都有只含多语言表的 `nickname_i18n`，且 `zh-CN` 非空；没有残留单语 `nickname`。
-- [ ] 每个 `[[repositories]]` 都有 `name_i18n`（含非空 `zh-CN`）与 `group_i18n`、`note_i18n`；没有残留单语 `name` / `group` / `note`。
+- [ ] `[[mod_sources]]` 的 `id` 不重复，子源没有循环引用。
+- [ ] 每个 `[[mod_sources]]` 都有只含多语言表的 `nickname_i18n`，且 `zh-CN` 非空；没有残留单语 `nickname`。
+- [ ] 每个 `[[mods]]` 都有 `name_i18n`（含非空 `zh-CN`）与 `group_i18n`、`note_i18n`；没有残留单语 `name` / `group` / `note`。
 - [ ] 多语言源昵称、MOD 名称、分组和简介使用固定语言键，且对应的表放在正确的条目下。
-- [ ] `relations` 放在所属 MOD 或地图条目下，使用表数组或内联数组；地图 Release 正文按对应关系表填写。
+- [ ] `relations` 位于所属条目下，每条规则独占一张数组表。
 - [ ] 指向自己 GUID 的 `conflicts` / `compatible` 关系都写了 `prerelease`。
-- [ ] 每条 `release_relations` 都写了明确的 `version` 区间；核对覆盖后要保留的插件关系和普通文件冲突都写齐了。
-- [ ] 插件冲突的 `location` 指向游戏内目录；普通文件冲突只写在地图上，`filepath` 含完整文件名，填了 `hash` 就用实际冲突文件的 SHA-256。
+- [ ] `by_version` 限定当前版本范围，组内写齐要保留的所有规则与文件冲突。
+- [ ] 关系目标 `mapid` 来自目标地图的显式声明。`asset_versions` 从旧到新，末项最新。
+- [ ] `location` 指向相对游戏根目录的直接父目录。旧 `file_conflicts` 中的 `filepath` 含完整文件名，`hash` 使用实际文件的 SHA-256。
 - [ ] 需要按地区显示时，为仓库源或仓库填写 `region = "cn"` 或 `region = "global"`；省略表示所有地区，仓库和所属源的限制必须同时满足。
 - [ ] 相对路径对应当前仓库和分支中的实际文件，完整直链返回 TOML 原文。
 - [ ] Release 模式的 `channel` 符合预期，省略时为 `all`；填写了 `version_regex` 时，正则能匹配预期的本地版本。

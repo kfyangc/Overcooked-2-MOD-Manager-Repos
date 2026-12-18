@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "桌台搬运工"
@@ -129,7 +129,7 @@ note_i18n.ja = """
 """
 
 # 依赖 MOD 设置
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"

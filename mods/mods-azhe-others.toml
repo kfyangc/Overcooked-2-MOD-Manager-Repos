@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "厨师旋转"
@@ -114,14 +114,14 @@ note_i18n.ja = """
 """
 
 # 依赖 MOD 设置
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "厨师与DLC内容启用"
@@ -221,14 +221,14 @@ note_i18n.ja = """
 """
 
 # 依赖 MOD 设置
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "体验优化(地图可用性检测.缩略图.搜索.置顶.排序)"
@@ -397,16 +397,16 @@ note_i18n.ja = """
 """
 
 # 依赖 DIYLevel
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 # 排斥 地图可玩性检查
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "local.oc2.levelcompatibility"
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "《测试1》前两道菜不出搅拌"
@@ -531,18 +531,18 @@ MOD の機能：
 """
 
 # 依赖 MOD 设置
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"
 # 依赖 DIYLevel
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "修复存档或重开时所有客机掉线"
@@ -671,13 +671,13 @@ DIYLevel と多数のマップをインストールした後、リザルト画�
 """
 
 # 依赖 DIYLevel
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "dev.gua.overcooked.diylevel"
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "跳过启动片头"
@@ -784,7 +784,7 @@ note_i18n.ja = """
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "UI自定义"
@@ -949,14 +949,14 @@ note_i18n.ja = """
 """
 
 # 依赖 MOD 设置
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"
 
 
 #---------------------------------------------------------------
-[[repositories]]
+[[mods]]
 enabled = true
 name_i18n.zh-CN = "视角自定义"
 name_i18n.zh-TW = "視角自訂"
@@ -1122,7 +1122,7 @@ note_i18n.ja = """
 現在のステージ用、または共通設定として保存できます。ステージ別の設定が優先され、共通設定を保存しても上書きされません。
 """
 
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "requires"
 guid = "com.ch3ngyz.plugin.overcooked2.modsettings"
 version = ">=1.3.0"

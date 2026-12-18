@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "MOD 设置"
@@ -71,11 +71,11 @@ note_i18n.ja = "即時検索、キー変更、色選択に対応したネイテ�
 
 
 # 与 Configuration Manager 互斥
-[[repositories.relations]]
+[[mods.relations.default.rules]]
 kind = "conflicts"
 guid = "com.bepis.bepinex.configurationmanager"
 
-[[repositories]]
+[[mods]]
 enabled = false
 # 仓库基本信息
 name_i18n.zh-CN = "BepInEx 配置管理器"
@@ -145,7 +145,7 @@ note_i18n.ko = "이 모드는 《HostUtilities》와 같은 MOD에서 생성한 
 note_i18n.ja = """この MOD は、《HostUtilities》などの MOD が作成した設定を管理するためのものです。既定の起動キーは F1 ですが、《HostUtilities》によって自動的に P に変更される場合があります。"""
 
 
-[[repositories]]
+[[mods]]
 enabled = false
 # 仓库基本信息
 name_i18n.zh-CN = "BepInEx 配置管理器 - HiDPI 缩放修复"

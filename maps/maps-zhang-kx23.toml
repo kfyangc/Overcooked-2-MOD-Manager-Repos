@@ -1,0 +1,39 @@
+type = "map"
+
+[[maps]]
+enabled = true
+provider = "github"
+username = "zhang-kx23"
+repository = "OC2-kx"
+level_set_name = "kx"
+level_set_name_zh = "kx"
+author = "kx"
+asset_rules = [{ type = "glob", value = "kx-v*.zip" }]
+
+[maps.name_i18n]
+zh-CN = "kx"
+zh-TW = "kx"
+en = "kx"
+ko = "kx"
+ja = "kx"
+de = "kx"
+fr = "kx"
+it = "kx"
+es-ES = "kx"
+ru = "kx"
+pl = "kx"
+pt-BR = "kx"
+
+[maps.group_i18n]
+zh-CN = "kx"
+zh-TW = "kx"
+en = "kx"
+ko = "kx"
+ja = "kx"
+de = "kx"
+fr = "kx"
+it = "kx"
+es-ES = "kx"
+ru = "kx"
+pl = "kx"
+pt-BR = "kx"

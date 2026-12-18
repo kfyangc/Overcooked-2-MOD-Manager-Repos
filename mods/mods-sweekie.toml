@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 name_i18n.zh-CN = "马戏团 3-4 机器人"
 name_i18n.zh-TW = "馬戲團 3-4 機器人"
@@ -148,6 +148,6 @@ Carnival 3-4 の 2・3 番スロットにボットを追加します。1・4 番
 
 """
 
-[[repositories.asset_rules]]
+[[mods.asset_rules]]
 type = "regex"
 value = '^OC2\.Bots_v\d+\.\d+\.\d+(-beta\.\d+)?\.zip$'

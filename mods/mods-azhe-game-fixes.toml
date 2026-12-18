@@ -1,6 +1,6 @@
 type = "mod"
 
-[[repositories]]
+[[mods]]
 enabled = true
 # 仓库基本信息
 name_i18n.zh-CN = "macOS Xbox 手柄支持修复"
@@ -140,7 +140,7 @@ note_i18n.ja = """
 - **MOD Settings でスティックの方向反転を変更できます。変更を適用するにはゲームの再起動が必要です。**
 """
 
-[[repositories]]
+[[mods]]
 enabled = false
 # 仓库基本信息
 name_i18n.zh-CN = "修复战局频繁加入失败"
